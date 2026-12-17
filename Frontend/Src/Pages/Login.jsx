@@ -14,38 +14,30 @@ export default function Login() {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
-
-    if (error) {
-      // Message sécurisé : on ne dit pas si l'email existe, comme exige le cahier
-      setError("Email ou mot de passe incorrect");
-      return;
-    }
-
-    // Redirection selon le rôle
+    if (error) return setError("Email ou mot de passe incorrect");
     const role = data.user.user_metadata?.role || "USER";
-    if (role === "ADMIN") navigate("/admin");
-    else navigate("/dashboard");
+    navigate(role === "ADMIN" ? "/admin" : "/dashboard");
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: "50px auto", padding: 20 }}>
-      <h1>Connexion</h1>
-      <form onSubmit={handleLogin}>
-        <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required style={{ width: "100%", padding: 10, marginBottom: 10 }} />
-        <div style={{ display: "flex", gap: 5 }}>
-          <input type={show ? "text" : "password"} placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)} required style={{ flex: 1, padding: 10, marginBottom: 10 }} />
-          <button type="button" onClick={() => setShow(!show)}>{show ? "Masquer" : "Afficher"}</button>
-        </div>
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        <button disabled={loading} style={{ width: "100%", padding: 10, background: "black", color: "white" }}>
-          {loading ? "Connexion..." : "Se connecter"}
-        </button>
-      </form>
-      <p><Link to="/forgot-password">Mot de passe oublié ?</Link></p>
-      <p>Pas de compte ? <Link to="/register">S'inscrire</Link></p>
+    <div className="page-center">
+      <div className="card">
+        <h1>Connexion 👋</h1>
+        <p className="card-subtitle">Ravi de te revoir, connecte-toi</p>
+        <form onSubmit={handleLogin}>
+          <input className="input" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
+          <div className="input-group">
+            <input className="input" type={show ? "text" : "password"} placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)} required />
+            <button type="button" className="btn-small" onClick={() => setShow(!show)}>{show ? "Masquer" : "Afficher"}</button>
+          </div>
+          {error && <div className="error-box">{error}</div>}
+          <button disabled={loading} className="btn btn-primary">{loading ? "Connexion..." : "Se connecter"}</button>
+        </form>
+        <p className="text-center mt-15"><Link className="link" to="/forgot-password">Mot de passe oublié ?</Link></p>
+        <p className="text-center mt-15">Pas de compte ? <Link className="link" to="/register">S'inscrire</Link></p>
+      </div>
     </div>
   );
 }
