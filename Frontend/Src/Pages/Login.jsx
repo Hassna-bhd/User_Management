@@ -24,7 +24,7 @@ export default function Login() {
   return (
     <div className="page-center">
       <div className="card">
-        <h1>Connexion 👋</h1>
+        <h1>Connexion</h1>
         <p className="card-subtitle">Ravi de te revoir, connecte-toi</p>
         <form onSubmit={handleLogin}>
           <input className="input" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
