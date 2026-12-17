@@ -12,16 +12,29 @@ export default function ForgotPassword() {
     setSent(true);
   }
 
-  if (sent) return <div style={{ maxWidth: 400, margin: "50px auto" }}><h1>Vérifie ta boîte mail</h1><p>Si cet email existe, tu as reçu un lien de réinitialisation.</p><Link to="/login">Retour</Link></div>;
+  if (sent) {
+    return (
+      <div className="page-center">
+        <div className="card">
+          <h1>Vérifie ta boîte mail</h1>
+          <p className="card-subtitle">Si cet email existe, tu as reçu un lien de réinitialisation.</p>
+          <Link className="link" to="/login">Retour à la connexion</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div style={{ maxWidth: 400, margin: "50px auto", padding: 20 }}>
-      <h1>Mot de passe oublié</h1>
-      <form onSubmit={handleReset}>
-        <input type="email" placeholder="Ton email" value={email} onChange={e => setEmail(e.target.value)} required style={{ width: "100%", padding: 10, marginBottom: 10 }} />
-        <button style={{ width: "100%", padding: 10, background: "black", color: "white" }}>Envoyer le lien</button>
-      </form>
-      <p><Link to="/login">Retour à la connexion</Link></p>
+    <div className="page-center">
+      <div className="card">
+        <h1>Mot de passe oublié</h1>
+        <p className="card-subtitle">On t'envoie un lien de réinitialisation</p>
+        <form onSubmit={handleReset}>
+          <input className="input" type="email" placeholder="Ton email" value={email} onChange={e => setEmail(e.target.value)} required />
+          <button className="btn btn-primary">Envoyer le lien</button>
+        </form>
+        <p className="text-center mt-15"><Link className="link" to="/login">Retour à la connexion</Link></p>
+      </div>
     </div>
   );
 }
