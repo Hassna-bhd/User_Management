@@ -14,44 +14,39 @@ export default function Register() {
   async function handleRegister(e) {
     e.preventDefault();
     setError("");
-
-    // Validations exigées par le cahier
     if (password.length < 6) return setError("Mot de passe : minimum 6 caractères");
     if (password !== confirm) return setError("Les mots de passe ne correspondent pas");
-    if (!email.includes("@")) return setError("Email invalide");
-
     setLoading(true);
     const { error } = await supabase.auth.signUp({
-      email,
-      password,
+      email, password,
       options: { data: { full_name: fullName, role: "USER" } }
     });
     setLoading(false);
-
     if (error) {
       if (error.message.includes("already")) setError("Cet email existe déjà");
       else setError(error.message);
       return;
     }
-    alert("Compte créé ! Vérifie ton email");
+    alert("Compte créé ! Connecte-toi");
     navigate("/login");
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: "50px auto", padding: 20 }}>
-      <h1>Inscription</h1>
-      <form onSubmit={handleRegister}>
-        <input placeholder="Nom complet" value={fullName} onChange={e => setFullName(e.target.value)} required style={{ width: "100%", padding: 10, marginBottom: 10 }} />
-        <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required style={{ width: "100%", padding: 10, marginBottom: 10 }} />
-        <input type="password" placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)} required style={{ width: "100%", padding: 10, marginBottom: 10 }} />
-        <input type="password" placeholder="Confirmer le mot de passe" value={confirm} onChange={e => setConfirm(e.target.value)} required style={{ width: "100%", padding: 10, marginBottom: 10 }} />
-        {password && confirm && password !== confirm && <p style={{ color: "red" }}>Les mots de passe ne correspondent pas</p>}
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        <button disabled={loading} style={{ width: "100%", padding: 10, background: "black", color: "white" }}>
-          {loading ? "Création..." : "Créer mon compte"}
-        </button>
-      </form>
-      <p>Déjà un compte ? <Link to="/login">Se connecter</Link></p>
+    <div className="page-center">
+      <div className="card">
+        <h1>Inscription</h1>
+        <p className="card-subtitle">Crée ton compte en 1 minute</p>
+        <form onSubmit={handleRegister}>
+          <input className="input" placeholder="Nom complet" value={fullName} onChange={e => setFullName(e.target.value)} required />
+          <input className="input" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
+          <input className="input" type="password" placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)} required />
+          <input className="input" type="password" placeholder="Confirmer le mot de passe" value={confirm} onChange={e => setConfirm(e.target.value)} required />
+          {password && confirm && password !== confirm && <div className="error-box">Les mots de passe ne correspondent pas</div>}
+          {error && <div className="error-box">{error}</div>}
+          <button disabled={loading} className="btn btn-primary">{loading ? "Création..." : "Créer mon compte"}</button>
+        </form>
+        <p className="text-center mt-15">Déjà un compte ? <Link className="link" to="/login">Se connecter</Link></p>
+      </div>
     </div>
   );
 }
