@@ -10,16 +10,41 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin(e) {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const handleLogin = async (e) => {
+  e.preventDefault();
+  setError("");
+  setLoading(true);
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
     setLoading(false);
-    if (error) return setError("Email ou mot de passe incorrect");
-    const role = data.user.user_metadata?.role || "USER";
-    navigate(role === "ADMIN" ? "/admin" : "/dashboard");
+    setError("Email ou mot de passe incorrect.");
+    return;
   }
+
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("status, role")
+    .eq("id", data.user.id)
+    .single();
+
+  if (profile && profile.status === "SUSPENDED") {
+    
+    await supabase.auth.signOut();
+    setLoading(false);
+    setError("Votre compte est SUSPENDED. Veuillez contacter l'administrateur.");
+    return;
+  }
+
+  setLoading(false);
+  if (profile?.role === "ADMIN") navigate("/admin");
+  else navigate("/dashboard");
+};
 
   return (
     <div className="page-center">
