@@ -93,7 +93,7 @@ export default function Register() {
 
         <form onSubmit={handleRegister}>
           <label className="label">Nom complet</label>
-          <input className="input" type="text" placeholder="Hassna Bhd" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+          <input className="input" type="text" placeholder="Nom Prénom" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
 
           <label className="label">Email</label>
           <input className="input" type="email" placeholder="exemple@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
