@@ -1,52 +1,124 @@
 import { useState } from "react";
-import { supabase } from "../lib/supabase";
 import { useNavigate, Link } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 
 export default function Register() {
-  const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  async function handleRegister(e) {
+
+  const checks = {
+    length: password.length >= 8,
+    upper: /[A-Z]/.test(password),
+    lower: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    special: /[!@#$%^&*(),.?":{}|<>]/.test(password),
+  };
+
+  const score = Object.values(checks).filter(Boolean).length;
+  const isStrong = score === 5;
+
+  const getStrengthText = () => {
+    if (!password) return "";
+    if (score <= 2) return "Faible";
+    if (score <= 4) return "Moyen";
+    return "Fort 💪";
+  };
+
+  const getStrengthColor = () => {
+    if (score <= 2) return "#ef4444";
+    if (score <= 4) return "#f59e0b";
+    return "#16a34a";
+  };
+
+  const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
-    if (password.length < 6) return setError("Mot de passe : minimum 6 caractères");
-    if (password !== confirm) return setError("Les mots de passe ne correspondent pas");
-    setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email, password,
-      options: { data: { full_name: fullName, role: "USER" } }
-    });
-    setLoading(false);
-    if (error) {
-      if (error.message.includes("already")) setError("Cet email existe déjà");
-      else setError(error.message);
+    setSuccess("");
+
+    if (!isStrong) {
+      setError("Votre mot de passe doit être Fort : 8 caractères, majuscule, minuscule, chiffre et caractère spécial.");
       return;
     }
-    alert("Compte créé ! Connecte-toi");
-    navigate("/login");
-  }
+
+    if (password !== confirmPassword) {
+      setError("Les deux mots de passe ne correspondent pas.");
+      return;
+    }
+
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: fullName } },
+    });
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setSuccess("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
+      setTimeout(() => navigate("/login"), 1500);
+    }
+  };
 
   return (
     <div className="page-center">
       <div className="card">
-        <h1>Inscription</h1>
-        <p className="card-subtitle">Crée ton compte en 1 minute</p>
+        <h1>Créer un compte</h1>
+        <p className="card-subtitle">Rejoignez Wonderful & Co.</p>
+
+        {error && <div className="error-box">{error}</div>}
+        {success && <div className="success-box">{success}</div>}
+
         <form onSubmit={handleRegister}>
-          <input className="input" placeholder="Nom complet" value={fullName} onChange={e => setFullName(e.target.value)} required />
-          <input className="input" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-          <input className="input" type="password" placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)} required />
-          <input className="input" type="password" placeholder="Confirmer le mot de passe" value={confirm} onChange={e => setConfirm(e.target.value)} required />
-          {password && confirm && password !== confirm && <div className="error-box">Les mots de passe ne correspondent pas</div>}
-          {error && <div className="error-box">{error}</div>}
-          <button disabled={loading} className="btn btn-primary">{loading ? "Création..." : "Créer mon compte"}</button>
+          <label className="label">Nom complet</label>
+          <input className="input" type="text" placeholder="Hassna Bhd" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+
+          <label className="label">Email</label>
+          <input className="input" type="email" placeholder="exemple@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+
+          <label className="label">Mot de passe</label>
+          <input className="input" type="password" placeholder="Mot de passe fort" value={password} onChange={(e) => setPassword(e.target.value)} required />
+
+          {/* Barre de force */}
+          {password && (
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
+                <span>Force du mot de passe :</span>
+                <b style={{ color: getStrengthColor() }}>{getStrengthText()}</b>
+              </div>
+              <div style={{ height: 8, background: "#e2e8f0", borderRadius: 10, overflow: "hidden" }}>
+                <div style={{ width: `${(score / 5) * 100}%`, height: "100%", background: getStrengthColor(), transition: "0.3s" }}></div>
+              </div>
+              <ul style={{ listStyle: "none", fontSize: 13, marginTop: 10, color: "#64748b" }}>
+                <li>{checks.length ? "✅" : "❌"} 8 caractères minimum</li>
+                <li>{checks.upper ? "✅" : "❌"} 1 majuscule (A-Z)</li>
+                <li>{checks.lower ? "✅" : "❌"} 1 minuscule (a-z)</li>
+                <li>{checks.number ? "✅" : "❌"} 1 chiffre (0-9)</li>
+                <li>{checks.special ? "✅" : "❌"} 1 caractère spécial (!@#...)</li>
+              </ul>
+            </div>
+          )}
+
+          <label className="label">Confirmer le mot de passe</label>
+          <input className="input" type="password" placeholder="Retapez le mot de passe" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+
+          <button className="btn btn-primary" type="submit" disabled={loading}>
+            {loading ? "Création..." : "S'inscrire"}
+          </button>
         </form>
-        <p className="text-center mt-15">Déjà un compte ? <Link className="link" to="/login">Se connecter</Link></p>
+
+        <p className="text-center mt-15">
+          Déjà un compte ? <Link className="link" to="/login">Se connecter</Link>
+        </p>
       </div>
     </div>
   );
-}
+                        }
