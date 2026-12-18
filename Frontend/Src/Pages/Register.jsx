@@ -102,7 +102,7 @@ export default function Register() {
           <input className="input" type="email" placeholder="exemple@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
 
           <label className="label">Mot de passe</label>
-          //<input className="input" type="password" placeholder="Mot de passe fort" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          
           <div className="input-group">
             <input className="input" type={ show ? "text" : "password"} placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
             <button type="button" className="btn-small" onClick={() => setShow(!show)}>{show ? "Masquer" : "Afficher"}</button>
@@ -125,9 +125,11 @@ export default function Register() {
               </ul>
             </div>
           )}
-
           <label className="label">Confirmer le mot de passe</label>
-          <input className="input" type="password" placeholder="Retapez le mot de passe" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+          <div className="input-group">
+            <input className="input" type={ show ? "text" : "password"} placeholder="Retapez le mot de passe" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
+            <button type="button" className="btn-small" onClick={() => setShow(!show)}>{show ? "Masquer" : "Afficher"}</button>
+          </div>
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, marginBottom: 15, cursor: 'pointer' }}>
   <input
     type="checkbox"
