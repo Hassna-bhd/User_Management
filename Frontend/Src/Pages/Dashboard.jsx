@@ -1,38 +1,179 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 
 export default function Dashboard() {
-  const [user, setUser] = useState(null)
-  const navigate = useNavigate()
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) navigate('/login')
-      else setUser(data.session.user)
-    })
-  }, [navigate])
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) navigate("/login");
+      else setUser(data.user);
+    });
+  }, [navigate]);
 
-  async function logout() {
-    await supabase.auth.signOut()
-    navigate('/login')
-  }
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate("/login");
+  };
+
+  if (!user) return <p style={{ padding: 20 }}>Chargement...</p>;
+
+  const nom = user.user_metadata?.full_name || user.email.split("@")[0];
+  const dateInscription = new Date(user.created_at).toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 
   return (
-    <div className="container">
-      <div className="card-wide">
-        <h1>Dashboard</h1>
-        <p className="card-subtitle">Bienvenue : <b>{user?.email}</b></p>
+    <div className="dash-layout">
+      
+      <div className="dash-sidebar">
+        <div>
+          <div className="dash-logo-box">
+            <div className="dash-logo-circle">W</div>
+            <div>
+              <b>W&C.</b>
+              <br />
+              <small className="dash-logo-sub">User Management System</small>
+            </div>
+          </div>
 
-        <div className="flex-gap">
-          <Link to="/profile"><button className="btn-small">Mon Profil</button></Link>
-          <Link to="/admin"><button className="btn-small">Admin - Gérer Users</button></Link>
-          <button onClick={logout} className="btn-small" style={{ color: '#ef4444', borderColor: '#fecaca' }}>Déconnexion</button>
+          <p className="dash-menu-label">MENU</p>
+          <div className="dash-menu-item active">⊞ &nbsp; Tableau de bord</div>
+          <div className="dash-menu-item" onClick={() => navigate("/profile")}>
+            👤 &nbsp; Mon Profil
+          </div>
         </div>
 
-        <p className="mt-15">Tu es connecté ✅</p>
-        <p className="card-subtitle">Jour 2 : Ici on affichera les statistiques.</p>
+        <div>
+          <div className="dash-help-box">
+            <b>❓ Besoin d'aide ?</b>
+            <br />
+            <small>Contactez l'administrateur.</small>
+            <br />
+            <u style={{ cursor: "pointer" }}>Contacter →</u>
+          </div>
+          <p className="dash-footer">
+            © 2026 W&C.
+            <br />
+            Version 1.0 - Wireframe
+          </p>
+        </div>
+      </div>
+
+      <div className="dash-content">
+        
+        <div className="dash-topbar">
+          <div className="dash-avatar">👤</div>
+          <div>
+            <b className="dash-capitalize">{nom}</b>
+            <br />
+            <small style={{ color: "#888" }}>{user.email}</small>
+          </div>
+          <button className="dash-btn-logout" onClick={handleLogout}>
+            Déconnexion ⤴
+          </button>
+        </div>
+
+        <div className="dash-main">
+          <small className="dash-breadcrumb">
+            Accueil &nbsp;/&nbsp; <b>Tableau de bord</b>
+          </small>
+          <h1 className="dash-title">Bienvenue {nom}</h1>
+          <p className="dash-subtitle">
+            Voici un aperçu de vos informations personnelles.
+          </p>
+
+          
+          <div className="dash-cards">
+            <div className="dash-card">
+              <div className="dash-card-top">
+                <span className="dash-card-icon">👤</span>
+                <div>
+                  <small className="dash-card-label">Mon Rôle</small>
+                  <h2 className="dash-card-value">USER</h2>
+                </div>
+              </div>
+              <p className="dash-card-footer">Type de compte</p>
+            </div>
+
+            <div className="dash-card">
+              <div className="dash-card-top">
+                <span className="dash-card-icon">✓</span>
+                <div>
+                  <small className="dash-card-label">Mon Statut</small>
+                  <h2 className="dash-card-value">● ACTIVE</h2>
+                </div>
+              </div>
+              <p className="dash-card-footer">Compte actif</p>
+            </div>
+
+            <div className="dash-card">
+              <div className="dash-card-top">
+                <span className="dash-card-icon">📅</span>
+                <div>
+                  <small className="dash-card-label">Membre depuis</small>
+                  <h2 className="dash-card-value">{dateInscription}</h2>
+                </div>
+              </div>
+              <p className="dash-card-footer">Date d'inscription</p>
+            </div>
+          </div>
+
+          
+          <div className="dash-info-box">
+            <div className="dash-info-header">
+              <h3>Mes informations</h3>
+              <button
+                className="dash-btn-edit"
+                onClick={() => navigate("/profile")}
+              >
+                ✎ Modifier
+              </button>
+            </div>
+
+            <table className="dash-info-table">
+              <thead>
+                <tr>
+                  <th>Champ</th>
+                  <th>Détail</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Nom complet</td>
+                  <td className="dash-capitalize">{nom}</td>
+                </tr>
+                <tr>
+                  <td>Adresse e-mail</td>
+                  <td>{user.email}</td>
+                </tr>
+                <tr>
+                  <td>Rôle</td>
+                  <td>
+                    <span className="dash-badge">USER</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Statut</td>
+                  <td>
+                    <span className="dash-badge">● ACTIVE</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Membre depuis</td>
+                  <td>{dateInscription}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="dash-info-footer">5 informations affichées</div>
+          </div>
+        </div>
       </div>
     </div>
-  )
+  );
 }
