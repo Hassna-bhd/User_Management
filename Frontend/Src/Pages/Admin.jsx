@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { createClient } from '@supabase/supabase-js'
 
-
 const supabaseAdmin = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY,
@@ -14,9 +13,34 @@ export default function Admin() {
   const [users, setUsers] = useState([])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  // --- AJOUT 2 : state pour le mot de passe ---
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [error, setError] = useState('')
   const navigate = useNavigate()
+
+  const checks = {
+    length: password.length >= 8,
+    upper: /[A-Z]/.test(password),
+    lower: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    special: /[!@#$%^&*(),.?":{}|<>]/.test(password),
+  }
+
+  const score = Object.values(checks).filter(Boolean).length
+  const isStrong = score === 5
+
+  const getStrengthText = () => {
+    if (!password) return ""
+    if (score <= 2) return "Faible"
+    if (score <= 4) return "Moyen"
+    return "Fort"
+  }
+
+  const getStrengthColor = () => {
+    if (score <= 2) return "#ef4444"
+    if (score <= 4) return "#f59e0b"
+    return "#16a34a"
+  }
 
   async function loadUsers() {
     const { data } = await supabase.from('Profiles').select('*').order('created_at', { ascending: false })
@@ -34,21 +58,35 @@ export default function Admin() {
     checkAdmin()
   }, [navigate])
 
-  // --- AJOUT 3 : addUser avec password ---
   async function addUser(e) {
     e.preventDefault()
+    setError('')
 
-    // 1. Créer le compte dans Auth (email + password)
+    if (!isStrong) {
+      setError("Votre mot de passe doit être Fort : 8 caractères, majuscule, minuscule, chiffre et caractère spécial.")
+      return
+    }
+
+    if (password !== confirmPassword) {
+      setError("Les deux mots de passe ne correspondent pas.")
+      return
+    }
+
     const { data: authData, error: authError } = await supabaseAdmin.auth.signUp({
       email: email,
       password: password,
       options: { data: { full_name: name } }
     })
-    if (authError) return alert("Erreur Auth : " + authError.message)
-    if (!authData.user) return alert("Erreur : compte non créé")
+    if (authError) {
+      setError("Erreur Auth : " + authError.message)
+      return
+    }
+    if (!authData.user) {
+      setError("Erreur : compte non créé")
+      return
+    }
 
-    // 2. Créer la ligne dans Profiles avec le même id
-    const { error } = await supabase.from('Profiles').insert([{
+    const { error: profileError } = await supabase.from('Profiles').insert([{
       id: authData.user.id,
       full_name: name,
       email: email,
@@ -56,10 +94,13 @@ export default function Admin() {
       status: 'ACTIVE',
       created_at: new Date().toISOString(),
     }])
-    if (error) return alert("Erreur Profil : " + error.message)
+    if (profileError) {
+      setError("Erreur Profil : " + profileError.message)
+      return
+    }
 
     alert("Utilisateur créé ! Il peut se connecter avec son email + mot de passe.")
-    setName(''); setEmail(''); setPassword('')
+    setName(''); setEmail(''); setPassword(''); setConfirmPassword('')
     loadUsers()
   }
 
@@ -91,11 +132,33 @@ export default function Admin() {
         <h1>Admin - Users</h1>
         <p className="card-subtitle">Gérer les utilisateurs</p>
 
+        {error && <div className="error-box">{error}</div>}
+
         <form onSubmit={addUser} className="input-group">
           <input className="input" placeholder="Nom" value={name} onChange={e => setName(e.target.value)} required />
           <input className="input" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-          {/* --- AJOUT 4 : le champ mot de passe dans le formulaire --- */}
-          <input className="input" type="password" placeholder="Mot de passe (min 6 caractères)" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
+          <input className="input" type="password" placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
+
+          {password && (
+            <div style={{ marginBottom: 12, width: '100%' }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
+                <span>Force du mot de passe :</span>
+                <b style={{ color: getStrengthColor() }}>{getStrengthText()}</b>
+              </div>
+              <div style={{ height: 8, background: "#e2e8f0", borderRadius: 10, overflow: "hidden" }}>
+                <div style={{ width: `${(score / 5) * 100}%`, height: "100%", background: getStrengthColor(), transition: "0.3s" }}></div>
+              </div>
+              <ul style={{ listStyle: "none", fontSize: 13, marginTop: 10, color: "#64748b" }}>
+                <li>{checks.length ? "✅" : "❌"} 8 caractères minimum</li>
+                <li>{checks.upper ? "✅" : "❌"} 1 majuscule (A-Z)</li>
+                <li>{checks.lower ? "✅" : "❌"} 1 minuscule (a-z)</li>
+                <li>{checks.number ? "✅" : "❌"} 1 chiffre (0-9)</li>
+                <li>{checks.special ? "✅" : "❌"} 1 caractère spécial (!@#...)</li>
+              </ul>
+            </div>
+          )}
+
+          <input className="input" type="password" placeholder="Confirmer le mot de passe" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
           <button type="submit" className="btn btn-primary" style={{ width: 'auto', padding: '13px 18px' }}>+ Ajouter</button>
         </form>
 
