@@ -15,7 +15,7 @@ export default function Dashboard() {
       setUser(user);
 
       
-            const { data: prof } = await supabase
+      const { data: prof } = await supabase
         .from("Profiles")
         .select("*")
         .eq("id", user.id)
@@ -71,8 +71,9 @@ export default function Dashboard() {
     setAllUsers(allUsers.map((x) => x.id === u.id ? { ...x, role: newRole } : x));
   };
 
-  if (!user || !profile) return <p style={{ padding: 20 }}>Chargement...</p>;
-
+  if (!user) return <p style={{ padding: 20 }}>Chargement...</p>;
+  if (!profile) return <p style={{ padding: 20 }}>Création de ton profil...</p>;
+  
   const nom = profile.full_name || user.email.split("@")[0];
   const dateInscription = new Date(user.created_at).toLocaleDateString("fr-FR", {
     day: "2-digit", month: "short", year: "numeric",
