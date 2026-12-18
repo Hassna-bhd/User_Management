@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-const [accept, setAccept] = useState(false)
+
 
 export default function Register() {
   const [fullName, setFullName] = useState("");
@@ -11,6 +11,7 @@ export default function Register() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [accept, setAccept] = useState(false);
   const navigate = useNavigate();
 
   const checks = {
