@@ -28,7 +28,7 @@ export default function Login() {
 
 
   const { data: profile } = await supabase
-    .from("profiles")
+    .from("Profiles")
     .select("status, role")
     .eq("id", data.user.id)
     .single();
