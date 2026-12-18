@@ -99,7 +99,7 @@ export default function Admin() {
       status: 'ACTIVE',
       created_at: new Date().toISOString(),
     }
-    const { error: profileError } = await supabase.from('Profiles').insert([newUser])
+    const { error: profileError } = await supabase.from('Profiles').upsert([newUser])
     if (profileError) {
       setError("Erreur Profil : " + profileError.message)
       return
