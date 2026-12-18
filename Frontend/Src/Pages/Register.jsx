@@ -86,7 +86,7 @@ export default function Register() {
     <div className="page-center">
       <div className="card">
         <h1>Créer un compte</h1>
-        <p className="card-subtitle">Rejoignez Wonderful & Co.</p>
+        <p className="card-subtitle">Rejoignez W&C.</p>
 
         {error && <div className="error-box">{error}</div>}
         {success && <div className="success-box">{success}</div>}
