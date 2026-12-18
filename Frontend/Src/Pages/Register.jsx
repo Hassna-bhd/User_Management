@@ -132,7 +132,7 @@ export default function Register() {
   />
   J'accepte les conditions d'utilisation
 </label>
-          <button className="btn btn-primary" type="submit" disabled={loading}>
+          <button className="btn btn-primary" type="submit" disabled={loading || !accept}>
             {loading ? "Création..." : "S'inscrire"}
           </button>
         </form>
