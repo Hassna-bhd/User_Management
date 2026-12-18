@@ -3,10 +3,18 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { createClient } from '@supabase/supabase-js'
 
+// Pour créer un user sans te déconnecter
 const supabaseAdmin = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY,
   { auth: { storageKey: 'secondary-auth', persistSession: false, autoRefreshToken: false } }
+)
+
+
+const supabaseService = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY,
+  { auth: { persistSession: false, autoRefreshToken: false } }
 )
 
 export default function Admin() {
@@ -26,17 +34,14 @@ export default function Admin() {
     number: /[0-9]/.test(password),
     special: /[!@#$%^&*(),.?":{}|<>]/.test(password),
   }
-
   const score = Object.values(checks).filter(Boolean).length
   const isStrong = score === 5
-
   const getStrengthText = () => {
     if (!password) return ""
     if (score <= 2) return "Faible"
     if (score <= 4) return "Moyen"
     return "Fort"
   }
-
   const getStrengthColor = () => {
     if (score <= 2) return "#ef4444"
     if (score <= 4) return "#f59e0b"
@@ -62,31 +67,31 @@ export default function Admin() {
   async function addUser(e) {
     e.preventDefault()
     setError('')
-
     if (!isStrong) {
       setError("Votre mot de passe doit être Fort : 8 caractères, majuscule, minuscule, chiffre et caractère spécial.")
       return
     }
-
     if (password !== confirmPassword) {
       setError("Les deux mots de passe ne correspondent pas.")
       return
     }
-
     const { data: authData, error: authError } = await supabaseAdmin.auth.signUp({
       email: email,
       password: password,
       options: { data: { full_name: name } }
     })
     if (authError) {
-      setError("Erreur Auth : " + authError.message)
+      if (authError.message.includes("already registered")) {
+        setError("Cet email existe déjà dans Auth. Va dans Supabase > Authentication > Users et supprime-le d'abord, puis réessaie.")
+      } else {
+        setError("Erreur Auth : " + authError.message)
+      }
       return
     }
     if (!authData.user) {
       setError("Erreur : compte non créé")
       return
     }
-
     const { error: profileError } = await supabase.from('Profiles').insert([{
       id: authData.user.id,
       full_name: name,
@@ -99,16 +104,26 @@ export default function Admin() {
       setError("Erreur Profil : " + profileError.message)
       return
     }
-
     alert("Utilisateur créé ! Il peut se connecter avec son email + mot de passe.")
     setName(''); setEmail(''); setPassword(''); setConfirmPassword('')
     loadUsers()
   }
 
-  async function deleteUser(id) {
-    if (!confirm('Supprimer cet user ?')) return
+
+  async function deleteUser(id, email) {
+    if (!confirm('Supprimer cet user ? Il sera supprimé partout, tu pourras le re-créer après.')) return
+
+    
+    const { error: authError } = await supabaseService.auth.admin.deleteUser(id)
+    if (authError) {
+      alert("Erreur Auth : " + authError.message + "\n\nSi ça ne marche pas, supprime-le à la main dans Supabase > Authentication > Users")
+      return
+    }
+
+    
     const { error } = await supabase.from('Profiles').delete().eq('id', id)
     if (error) return alert("Erreur : " + error.message)
+
     loadUsers()
   }
 
@@ -132,25 +147,18 @@ export default function Admin() {
       <div className="card-wide mt-15">
         <h1>Admin - Users</h1>
         <p className="card-subtitle">Gérer les utilisateurs</p>
-
         {error && <div className="error-box">{error}</div>}
-
         <form onSubmit={addUser}>
-          
           <div className="input-group">
             <input className="input" placeholder="Nom" value={name} onChange={e => setName(e.target.value)} required />
             <input className="input" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
           </div>
-
-          
           <div className="input-group">
             <input className="input" type={showPassword ? "text" : "password"} placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
             <input className="input" type={showPassword ? "text" : "password"} placeholder="Confirmer le mot de passe" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
             <button type="button" onClick={() => setShowPassword(!showPassword)} className="btn-small" style={{ cursor: 'pointer' }}>{showPassword ? "🙈" : "👁️"}</button>
             <button type="submit" className="btn btn-primary" style={{ width: 'auto', padding: '13px 18px' }}>+ Ajouter</button>
           </div>
-
-          
           {password && (
             <div style={{ marginBottom: 15 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
@@ -170,7 +178,6 @@ export default function Admin() {
             </div>
           )}
         </form>
-
         <table>
           <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Action</th></tr></thead>
           <tbody>
@@ -179,19 +186,11 @@ export default function Admin() {
                 <td>{u.full_name}</td>
                 <td>{u.email}</td>
                 <td>{u.role}</td>
+                <td><span style={{ color: u.status === 'ACTIVE' ? 'green' : 'red', fontWeight: 'bold' }}>● {u.status}</span></td>
                 <td>
-                  <span style={{ color: u.status === 'ACTIVE' ? 'green' : 'red', fontWeight: 'bold' }}>
-                    ● {u.status}
-                  </span>
-                </td>
-                <td>
-                  <button onClick={() => toggleRole(u)} className="btn-small" style={{ marginRight: 8 }}>
-                    {u.role === 'ADMIN' ? 'Passer USER' : 'Passer ADMIN'}
-                  </button>
-                  <button onClick={() => toggleStatus(u)} className="btn-small" style={{ marginRight: 8, color: u.status === 'ACTIVE' ? '#f59e0b' : 'green' }}>
-                    {u.status === 'ACTIVE' ? 'Suspendre' : 'Activer'}
-                  </button>
-                  <button onClick={() => deleteUser(u.id)} className="btn-small" style={{ color: '#ef4444' }}>Supprimer</button>
+                  <button onClick={() => toggleRole(u)} className="btn-small" style={{ marginRight: 8 }}>{u.role === 'ADMIN' ? 'Passer USER' : 'Passer ADMIN'}</button>
+                  <button onClick={() => toggleStatus(u)} className="btn-small" style={{ marginRight: 8, color: u.status === 'ACTIVE' ? '#f59e0b' : 'green' }}>{u.status === 'ACTIVE' ? 'Suspendre' : 'Activer'}</button>
+                  <button onClick={() => deleteUser(u.id, u.email)} className="btn-small" style={{ color: '#ef4444' }}>Supprimer</button>
                 </td>
               </tr>
             ))}
@@ -201,4 +200,4 @@ export default function Admin() {
       </div>
     </div>
   )
-}
+                  }
