@@ -1,28 +1,62 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
 export default function Admin() {
   const [users, setUsers] = useState([])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const navigate = useNavigate()
 
   async function loadUsers() {
     const { data } = await supabase.from('Profiles').select('*').order('created_at', { ascending: false })
     setUsers(data || [])
   }
-  useEffect(() => { loadUsers() }, [])
+
+  useEffect(() => {
+    const checkAdmin = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return navigate("/login")
+      const { data: prof } = await supabase.from('Profiles').select('*').eq('id', user.id).single()
+      if (prof?.role !== 'ADMIN') return navigate("/dashboard")
+      loadUsers()
+    }
+    checkAdmin()
+  }, [navigate])
 
   async function addUser(e) {
     e.preventDefault()
-    const { error } = await supabase.from('Profiles').insert([{ name, email, role: 'user' }])
+    const { error } = await supabase.from('Profiles').insert([{
+      id: crypto.randomUUID(),
+      full_name: name,
+      email: email,
+      role: 'USER',
+      status: 'ACTIVE',
+      created_at: new Date().toISOString(),
+    }])
     if (error) alert(error.message)
     else { setName(''); setEmail(''); loadUsers() }
   }
 
   async function deleteUser(id) {
     if (!confirm('Supprimer cet user ?')) return
-    await supabase.from('Profiles').delete().eq('id', id)
+    const { error } = await supabase.from('Profiles').delete().eq('id', id)
+    if (error) return alert("Erreur : " + error.message)
+    loadUsers()
+  }
+
+  async function toggleRole(u) {
+    const newRole = u.role === 'ADMIN' ? 'USER' : 'ADMIN'
+    const { error } = await supabase.from('Profiles').update({ role: newRole }).eq('id', u.id)
+    if (error) return alert("Erreur : " + error.message)
+    loadUsers()
+  }
+
+  
+  async function toggleStatus(u) {
+    const newStatus = u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
+    const { error } = await supabase.from('Profiles').update({ status: newStatus }).eq('id', u.id)
+    if (error) return alert("Erreur : " + error.message)
     loadUsers()
   }
 
@@ -40,17 +74,32 @@ export default function Admin() {
         </form>
 
         <table>
-          <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Action</th></tr></thead>
+          <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Action</th></tr></thead>
           <tbody>
             {users.map(u => (
               <tr key={u.id}>
-                <td>{u.name}</td><td>{u.email}</td><td>{u.role}</td>
-                <td><button onClick={() => deleteUser(u.id)} className="btn-small" style={{ color: '#ef4444' }}>Supprimer</button></td>
+                <td>{u.full_name}</td>
+                <td>{u.email}</td>
+                <td>{u.role}</td>
+                <td>
+                  <span style={{ color: u.status === 'ACTIVE' ? 'green' : 'red', fontWeight: 'bold' }}>
+                    ● {u.status}
+                  </span>
+                </td>
+                <td>
+                  <button onClick={() => toggleRole(u)} className="btn-small" style={{ marginRight: 8 }}>
+                    {u.role === 'ADMIN' ? 'Passer USER' : 'Passer ADMIN'}
+                  </button>
+                  <button onClick={() => toggleStatus(u)} className="btn-small" style={{ marginRight: 8, color: u.status === 'ACTIVE' ? '#f59e0b' : 'green' }}>
+                    {u.status === 'ACTIVE' ? 'Suspendre' : 'Activer'}
+                  </button>
+                  <button onClick={() => deleteUser(u.id)} className="btn-small" style={{ color: '#ef4444' }}>Supprimer</button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {users.length === 0 && <p className="card-subtitle mt-15">Aucun user. Crée ta table `users` dans Supabase.</p>}
+        {users.length === 0 && <p className="card-subtitle mt-15">Aucun user.</p>}
       </div>
     </div>
   )
