@@ -8,21 +8,21 @@ export default function Admin() {
   const [email, setEmail] = useState('')
 
   async function loadUsers() {
-    const { data } = await supabase.from('users').select('*').order('created_at', { ascending: false })
+    const { data } = await supabase.from('Profiles').select('*').order('created_at', { ascending: false })
     setUsers(data || [])
   }
   useEffect(() => { loadUsers() }, [])
 
   async function addUser(e) {
     e.preventDefault()
-    const { error } = await supabase.from('users').insert([{ name, email, role: 'user' }])
+    const { error } = await supabase.from('Profiles').insert([{ name, email, role: 'user' }])
     if (error) alert(error.message)
     else { setName(''); setEmail(''); loadUsers() }
   }
 
   async function deleteUser(id) {
     if (!confirm('Supprimer cet user ?')) return
-    await supabase.from('users').delete().eq('id', id)
+    await supabase.from('Profiles').delete().eq('id', id)
     loadUsers()
   }
 
