@@ -15,16 +15,33 @@ export default function Dashboard() {
       setUser(user);
 
       
-      const { data: prof } = await supabase
+            const { data: prof } = await supabase
         .from("Profiles")
         .select("*")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
 
-      setProfile(prof);
+      let finalProfile = prof;
 
-      // 2. Si c'est un ADMIN, on récupère TOUS les utilisateurs
-      if (prof?.role === "ADMIN") {
+      if (!prof) {
+        const { data: newProf } = await supabase
+          .from("Profiles")
+          .insert({
+            id: user.id,
+            full_name: user.user_metadata?.full_name || "",
+            email: user.email,
+            role: "USER",
+            status: "ACTIVE",
+          })
+          .select()
+          .single();
+        finalProfile = newProf;
+      }
+
+      setProfile(finalProfile);
+
+      
+      if (finalProfile?.role === "ADMIN") {
         const { data: users } = await supabase
           .from("Profiles")
           .select("*")
