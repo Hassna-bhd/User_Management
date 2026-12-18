@@ -12,7 +12,6 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-
   const checks = {
     length: password.length >= 8,
     upper: /[A-Z]/.test(password),
@@ -28,7 +27,7 @@ export default function Register() {
     if (!password) return "";
     if (score <= 2) return "Faible";
     if (score <= 4) return "Moyen";
-    return "Fort 💪";
+    return "Fort";
   };
 
   const getStrengthColor = () => {
@@ -38,62 +37,60 @@ export default function Register() {
   };
 
   const handleRegister = async (e) => {
-  const handleRegister = async (e) => {
-  e.preventDefault();
-  setError("");
-  setSuccess("");
+    e.preventDefault();
+    setError("");
+    setSuccess("");
 
-  if (!isStrong) {
-    setError("Votre mot de passe doit être Fort : 8 caractères, majuscule, minuscule, chiffre et caractère spécial.");
-    return;
-  }
+    if (!isStrong) {
+      setError("Votre mot de passe doit être Fort : 8 caractères, majuscule, minuscule, chiffre et caractère spécial.");
+      return;
+    }
 
-  if (password !== confirmPassword) {
-    setError("Les deux mots de passe ne correspondent pas.");
-    return;
-  }
+    if (password !== confirmPassword) {
+      setError("Les deux mots de passe ne correspondent pas.");
+      return;
+    }
 
-  setLoading(true);
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { full_name: fullName } },
-  });
-  setLoading(false);
+    setLoading(true);
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: fullName } },
+    });
+    setLoading(false);
 
-  if (error) {
-    
-    if (error.message.includes("already registered") || error.message.includes("already exists")) {
+    if (error) {
+      if (error.message.includes("already registered") || error.message.includes("already exists")) {
+        setError("Cet adresse email existe déjà. Veuillez vous connecter.");
+        setTimeout(() => navigate("/login"), 2000);
+        return;
+      }
+      setError(error.message);
+      return;
+    }
+
+    if (data.user && data.user.identities && data.user.identities.length === 0) {
       setError("Cet adresse email existe déjà. Veuillez vous connecter.");
       setTimeout(() => navigate("/login"), 2000);
       return;
     }
-    setError(error.message);
-    return;
-  }
 
-  if (data.user && data.user.identities && data.user.identities.length === 0) {
-    setError("Cet adresse email existe déjà. Veuillez vous connecter.");
-    setTimeout(() => navigate("/login"), 2000);
-    return;
-  }
-
-  setSuccess("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
-  setTimeout(() => navigate("/login"), 1500);
-};
+    setSuccess("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
+    setTimeout(() => navigate("/login"), 1500);
+  };
 
   return (
     <div className="page-center">
       <div className="card">
         <h1>Créer un compte</h1>
-        <p className="card-subtitle">Rejoignez W&C.</p>
+        <p className="card-subtitle">Rejoignez Wonderful & Co.</p>
 
         {error && <div className="error-box">{error}</div>}
         {success && <div className="success-box">{success}</div>}
 
         <form onSubmit={handleRegister}>
           <label className="label">Nom complet</label>
-          <input className="input" type="text" placeholder="Nom Prénom" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+          <input className="input" type="text" placeholder="Hassna Bhd" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
 
           <label className="label">Email</label>
           <input className="input" type="email" placeholder="exemple@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -101,7 +98,6 @@ export default function Register() {
           <label className="label">Mot de passe</label>
           <input className="input" type="password" placeholder="Mot de passe fort" value={password} onChange={(e) => setPassword(e.target.value)} required />
 
-          {/* Barre de force */}
           {password && (
             <div style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
@@ -135,4 +131,4 @@ export default function Register() {
       </div>
     </div>
   );
-                        }
+}
