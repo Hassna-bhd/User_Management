@@ -10,7 +10,6 @@ const supabaseAdmin = createClient(
   { auth: { storageKey: 'secondary-auth', persistSession: false, autoRefreshToken: false } }
 )
 
-
 const supabaseService = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY,
@@ -92,53 +91,48 @@ export default function Admin() {
       setError("Erreur : compte non créé")
       return
     }
-    const { error: profileError } = await supabase.from('Profiles').insert([{
+    const newUser = {
       id: authData.user.id,
       full_name: name,
       email: email,
       role: 'USER',
       status: 'ACTIVE',
       created_at: new Date().toISOString(),
-    }])
+    }
+    const { error: profileError } = await supabase.from('Profiles').insert([newUser])
     if (profileError) {
       setError("Erreur Profil : " + profileError.message)
       return
     }
+    setUsers(prev => [newUser, ...prev])
     alert("Utilisateur créé ! Il peut se connecter avec son email + mot de passe.")
     setName(''); setEmail(''); setPassword(''); setConfirmPassword('')
-    loadUsers()
   }
-
 
   async function deleteUser(id, email) {
     if (!confirm('Supprimer cet user ? Il sera supprimé partout, tu pourras le re-créer après.')) return
-
-    
     const { error: authError } = await supabaseService.auth.admin.deleteUser(id)
     if (authError) {
       alert("Erreur Auth : " + authError.message + "\n\nSi ça ne marche pas, supprime-le à la main dans Supabase > Authentication > Users")
       return
     }
-
-    
     const { error } = await supabase.from('Profiles').delete().eq('id', id)
     if (error) return alert("Erreur : " + error.message)
-
-    loadUsers()
+    setUsers(prev => prev.filter(u => u.id !== id))
   }
 
   async function toggleRole(u) {
     const newRole = u.role === 'ADMIN' ? 'USER' : 'ADMIN'
     const { error } = await supabase.from('Profiles').update({ role: newRole }).eq('id', u.id)
     if (error) return alert("Erreur : " + error.message)
-    loadUsers()
+    setUsers(prev => prev.map(x => x.id === u.id ? { ...x, role: newRole } : x))
   }
 
   async function toggleStatus(u) {
     const newStatus = u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
     const { error } = await supabase.from('Profiles').update({ status: newStatus }).eq('id', u.id)
     if (error) return alert("Erreur : " + error.message)
-    loadUsers()
+    setUsers(prev => prev.map(x => x.id === u.id ? { ...x, status: newStatus } : x))
   }
 
   return (
@@ -200,4 +194,4 @@ export default function Admin() {
       </div>
     </div>
   )
-                  }
+}
