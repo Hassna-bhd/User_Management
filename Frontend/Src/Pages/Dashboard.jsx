@@ -76,15 +76,13 @@ export default function Dashboard() {
           <div className="dash-menu-item" onClick={() => navigate("/profile")}>
             👤 &nbsp; Mon Profil
           </div>
-          <div className="dash-menu-item" onClick={() => navigate("/admin")}>
+          {profile?.role === 'ADMIN' && (
+            <div className="dash-menu-item" onClick={() => navigate("/admin")}>
            &nbsp; Gérer les utilisateurs 
           </div>
+      )}
         </div>
-        {profile?.role === 'ADMIN' && (
-  <Link to="/admin" className="btn btn-primary" style={{ marginBottom: 15, display: 'inline-block' }}>
-    Gérer les utilisateurs
-  </Link>
-)}
+        
         <div>
           <div className="dash-help-box">
             <b>❓ Besoin d'aide ?</b>
