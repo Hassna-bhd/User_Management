@@ -59,10 +59,19 @@ export default function Dashboard() {
 
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Supprimer cet utilisateur ?")) return;
-    await supabase.from("Profiles").delete().eq("id", id);
-    setAllUsers(allUsers.filter((u) => u.id !== id));
-  };
+  if (!window.confirm("Supprimer définitivement cet utilisateur ?")) return;
+
+  const { data, error } = await supabase.functions.invoke("delete-user", {
+    body: { userId: id },
+  });
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+  setAllUsers(allUsers.filter((u) => u.id !== id));
+  alert("Utilisateur supprimé de la base de données !");
+};
 
 
   const handleToggleRole = async (u) => {
