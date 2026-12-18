@@ -4,13 +4,35 @@ import { supabase } from "../lib/supabase";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [allUsers, setAllUsers] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (!data.user) navigate("/login");
-      else setUser(data.user);
-    });
+    const load = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return navigate("/login");
+      setUser(user);
+
+      
+      const { data: prof } = await supabase
+        .from("Profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      setProfile(prof);
+
+      // 2. Si c'est un ADMIN, on récupère TOUS les utilisateurs
+      if (prof?.role === "ADMIN") {
+        const { data: users } = await supabase
+          .from("Profiles")
+          .select("*")
+          .order("created_at", { ascending: false });
+        setAllUsers(users || []);
+      }
+    };
+    load();
   }, [navigate]);
 
   const handleLogout = async () => {
@@ -18,160 +40,116 @@ export default function Dashboard() {
     navigate("/login");
   };
 
-  if (!user) return <p style={{ padding: 20 }}>Chargement...</p>;
 
-  const nom = user.user_metadata?.full_name || user.email.split("@")[0];
+  const handleDelete = async (id) => {
+    if (!window.confirm("Supprimer cet utilisateur ?")) return;
+    await supabase.from("Profiles").delete().eq("id", id);
+    setAllUsers(allUsers.filter((u) => u.id !== id));
+  };
+
+
+  const handleToggleRole = async (u) => {
+    const newRole = u.role === "ADMIN" ? "USER" : "ADMIN";
+    await supabase.from("Profiles").update({ role: newRole }).eq("id", u.id);
+    setAllUsers(allUsers.map((x) => x.id === u.id ? { ...x, role: newRole } : x));
+  };
+
+  if (!user || !profile) return <p style={{ padding: 20 }}>Chargement...</p>;
+
+  const nom = profile.full_name || user.email.split("@")[0];
   const dateInscription = new Date(user.created_at).toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
+    day: "2-digit", month: "short", year: "numeric",
   });
+  const isAdmin = profile.role === "ADMIN";
 
   return (
     <div className="dash-layout">
-      
       <div className="dash-sidebar">
         <div>
           <div className="dash-logo-box">
             <div className="dash-logo-circle">W</div>
-            <div>
-              <b>W&C.</b>
-              <br />
-              <small className="dash-logo-sub">User Management System</small>
-            </div>
+            <div><b>W&C.</b><br /><small className="dash-logo-sub">User Management System</small></div>
           </div>
-
           <p className="dash-menu-label">MENU</p>
           <div className="dash-menu-item active">⊞ &nbsp; Tableau de bord</div>
-          <div className="dash-menu-item" onClick={() => navigate("/profile")}>
-            👤 &nbsp; Mon Profil
-          </div>
+          <div className="dash-menu-item" onClick={() => navigate("/profile")}>👤 &nbsp; Mon Profil</div>
+          {isAdmin && <div className="dash-menu-item">👥 &nbsp; Gestion Utilisateurs</div>}
         </div>
-
         <div>
-          <div className="dash-help-box">
-            <b>❓ Besoin d'aide ?</b>
-            <br />
-            <small>Contactez l'administrateur.</small>
-            <br />
-            <u style={{ cursor: "pointer" }}>Contacter →</u>
-          </div>
-          <p className="dash-footer">
-            © 2026 W&C.
-            <br />
-            Version 1.0 - Wireframe
-          </p>
+          <div className="dash-help-box"><b>❓ Besoin d'aide ?</b><br /><small>Contactez l'administrateur.</small><br /><u style={{ cursor: "pointer" }}>Contacter →</u></div>
+          <p className="dash-footer">© 2026 W&C.<br />Version 1.0 - Wireframe</p>
         </div>
       </div>
 
       <div className="dash-content">
-        
         <div className="dash-topbar">
           <div className="dash-avatar">👤</div>
-          <div>
-            <b className="dash-capitalize">{nom}</b>
-            <br />
-            <small style={{ color: "#888" }}>{user.email}</small>
-          </div>
-          <button className="dash-btn-logout" onClick={handleLogout}>
-            Déconnexion ⤴
-          </button>
+          <div><b className="dash-capitalize">{nom}</b><br /><small style={{ color: "#888" }}>{user.email}</small></div>
+          <button className="dash-btn-logout" onClick={handleLogout}>Déconnexion ⤴</button>
         </div>
 
         <div className="dash-main">
-          <small className="dash-breadcrumb">
-            Accueil &nbsp;/&nbsp; <b>Tableau de bord</b>
-          </small>
+          <small className="dash-breadcrumb">Accueil &nbsp;/&nbsp; <b>Tableau de bord</b></small>
           <h1 className="dash-title">Bienvenue {nom}</h1>
-          <p className="dash-subtitle">
-            Voici un aperçu de vos informations personnelles.
-          </p>
+          <p className="dash-subtitle">Voici un aperçu de vos informations personnelles.</p>
 
-          
           <div className="dash-cards">
             <div className="dash-card">
-              <div className="dash-card-top">
-                <span className="dash-card-icon">👤</span>
-                <div>
-                  <small className="dash-card-label">Mon Rôle</small>
-                  <h2 className="dash-card-value">USER</h2>
-                </div>
-              </div>
+              <div className="dash-card-top"><span className="dash-card-icon">👤</span><div><small className="dash-card-label">Mon Rôle</small><h2 className="dash-card-value">{profile.role}</h2></div></div>
               <p className="dash-card-footer">Type de compte</p>
             </div>
-
             <div className="dash-card">
-              <div className="dash-card-top">
-                <span className="dash-card-icon">✓</span>
-                <div>
-                  <small className="dash-card-label">Mon Statut</small>
-                  <h2 className="dash-card-value">● ACTIVE</h2>
-                </div>
-              </div>
+              <div className="dash-card-top"><span className="dash-card-icon">✓</span><div><small className="dash-card-label">Mon Statut</small><h2 className="dash-card-value">● {profile.status}</h2></div></div>
               <p className="dash-card-footer">Compte actif</p>
             </div>
-
             <div className="dash-card">
-              <div className="dash-card-top">
-                <span className="dash-card-icon">📅</span>
-                <div>
-                  <small className="dash-card-label">Membre depuis</small>
-                  <h2 className="dash-card-value">{dateInscription}</h2>
-                </div>
-              </div>
+              <div className="dash-card-top"><span className="dash-card-icon">📅</span><div><small className="dash-card-label">Membre depuis</small><h2 className="dash-card-value">{dateInscription}</h2></div></div>
               <p className="dash-card-footer">Date d'inscription</p>
             </div>
           </div>
 
-          
           <div className="dash-info-box">
-            <div className="dash-info-header">
-              <h3>Mes informations</h3>
-              <button
-                className="dash-btn-edit"
-                onClick={() => navigate("/profile")}
-              >
-                ✎ Modifier
-              </button>
-            </div>
-
+            <div className="dash-info-header"><h3>Mes informations</h3><button className="dash-btn-edit" onClick={() => navigate("/profile")}>✎ Modifier</button></div>
             <table className="dash-info-table">
-              <thead>
-                <tr>
-                  <th>Champ</th>
-                  <th>Détail</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Champ</th><th>Détail</th></tr></thead>
               <tbody>
-                <tr>
-                  <td>Nom complet</td>
-                  <td className="dash-capitalize">{nom}</td>
-                </tr>
-                <tr>
-                  <td>Adresse e-mail</td>
-                  <td>{user.email}</td>
-                </tr>
-                <tr>
-                  <td>Rôle</td>
-                  <td>
-                    <span className="dash-badge">USER</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Statut</td>
-                  <td>
-                    <span className="dash-badge">● ACTIVE</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Membre depuis</td>
-                  <td>{dateInscription}</td>
-                </tr>
+                <tr><td>Nom complet</td><td className="dash-capitalize">{nom}</td></tr>
+                <tr><td>Adresse e-mail</td><td>{user.email}</td></tr>
+                <tr><td>Rôle</td><td><span className="dash-badge">{profile.role}</span></td></tr>
+                <tr><td>Statut</td><td><span className="dash-badge">● {profile.status}</span></td></tr>
+                <tr><td>Membre depuis</td><td>{dateInscription}</td></tr>
               </tbody>
             </table>
-
             <div className="dash-info-footer">5 informations affichées</div>
           </div>
+
+          
+          {isAdmin && (
+            <div className="dash-info-box" style={{ marginTop: 20 }}>
+              <div className="dash-info-header"><h3>Liste des Utilisateurs ({allUsers.length})</h3></div>
+              <table className="dash-info-table">
+                <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody>
+                  {allUsers.map((u) => (
+                    <tr key={u.id}>
+                      <td>{u.full_name}</td>
+                      <td>{u.email}</td>
+                      <td><span className="dash-badge">{u.role}</span></td>
+                      <td>{u.status}</td>
+                      <td>
+                        <button onClick={() => handleToggleRole(u)} style={{ marginRight: 8, cursor: "pointer" }}>
+                          {u.role === "ADMIN" ? "Passer USER" : "Passer ADMIN"}
+                        </button>
+                        <button onClick={() => handleDelete(u.id)} style={{ cursor: "pointer", color: "red" }}>Supprimer</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          
+
         </div>
       </div>
     </div>
