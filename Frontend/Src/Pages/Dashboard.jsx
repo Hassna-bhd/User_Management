@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { Link } from 'react-router-dom'
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -76,7 +77,11 @@ export default function Dashboard() {
             👤 &nbsp; Mon Profil
           </div>
         </div>
-
+        {profile?.role === 'ADMIN' && (
+  <Link to="/admin" className="btn btn-primary" style={{ marginBottom: 15, display: 'inline-block' }}>
+    Gérer les utilisateurs
+  </Link>
+)}
         <div>
           <div className="dash-help-box">
             <b>❓ Besoin d'aide ?</b>
