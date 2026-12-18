@@ -15,6 +15,7 @@ export default function Admin() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
 
@@ -134,13 +135,24 @@ export default function Admin() {
 
         {error && <div className="error-box">{error}</div>}
 
-        <form onSubmit={addUser} className="input-group">
-          <input className="input" placeholder="Nom" value={name} onChange={e => setName(e.target.value)} required />
-          <input className="input" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-          <input className="input" type="password" placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
+        <form onSubmit={addUser}>
+          
+          <div className="input-group">
+            <input className="input" placeholder="Nom" value={name} onChange={e => setName(e.target.value)} required />
+            <input className="input" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
+          </div>
 
+          
+          <div className="input-group">
+            <input className="input" type={showPassword ? "text" : "password"} placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
+            <input className="input" type={showPassword ? "text" : "password"} placeholder="Confirmer le mot de passe" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
+            <button type="button" onClick={() => setShowPassword(!showPassword)} className="btn-small" style={{ cursor: 'pointer' }}>{showPassword ? "🙈" : "👁️"}</button>
+            <button type="submit" className="btn btn-primary" style={{ width: 'auto', padding: '13px 18px' }}>+ Ajouter</button>
+          </div>
+
+          
           {password && (
-            <div style={{ marginBottom: 12, width: '100%' }}>
+            <div style={{ marginBottom: 15 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
                 <span>Force du mot de passe :</span>
                 <b style={{ color: getStrengthColor() }}>{getStrengthText()}</b>
@@ -148,18 +160,15 @@ export default function Admin() {
               <div style={{ height: 8, background: "#e2e8f0", borderRadius: 10, overflow: "hidden" }}>
                 <div style={{ width: `${(score / 5) * 100}%`, height: "100%", background: getStrengthColor(), transition: "0.3s" }}></div>
               </div>
-              <ul style={{ listStyle: "none", fontSize: 13, marginTop: 10, color: "#64748b" }}>
-                <li>{checks.length ? "✅" : "❌"} 8 caractères minimum</li>
-                <li>{checks.upper ? "✅" : "❌"} 1 majuscule (A-Z)</li>
-                <li>{checks.lower ? "✅" : "❌"} 1 minuscule (a-z)</li>
-                <li>{checks.number ? "✅" : "❌"} 1 chiffre (0-9)</li>
-                <li>{checks.special ? "✅" : "❌"} 1 caractère spécial (!@#...)</li>
+              <ul style={{ listStyle: "none", fontSize: 13, marginTop: 10, color: "#64748b", display: "flex", gap: 15, flexWrap: "wrap", padding: 0 }}>
+                <li>{checks.length ? "✅" : "❌"} 8 caractères</li>
+                <li>{checks.upper ? "✅" : "❌"} 1 majuscule</li>
+                <li>{checks.lower ? "✅" : "❌"} 1 minuscule</li>
+                <li>{checks.number ? "✅" : "❌"} 1 chiffre</li>
+                <li>{checks.special ? "✅" : "❌"} 1 spécial</li>
               </ul>
             </div>
           )}
-
-          <input className="input" type="password" placeholder="Confirmer le mot de passe" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
-          <button type="submit" className="btn btn-primary" style={{ width: 'auto', padding: '13px 18px' }}>+ Ajouter</button>
         </form>
 
         <table>
