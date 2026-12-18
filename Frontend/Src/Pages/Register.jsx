@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+const [accept, setAccept] = useState(false)
 
 export default function Register() {
   const [fullName, setFullName] = useState("");
@@ -74,7 +75,10 @@ export default function Register() {
       setTimeout(() => navigate("/login"), 2000);
       return;
     }
-
+    if (!accept) {
+   setError("Tu dois cocher la case pour accepter les conditions.")
+  return
+    }
     setSuccess("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
     setTimeout(() => navigate("/login"), 1500);
   };
@@ -119,7 +123,14 @@ export default function Register() {
 
           <label className="label">Confirmer le mot de passe</label>
           <input className="input" type="password" placeholder="Retapez le mot de passe" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
-
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, marginBottom: 15, cursor: 'pointer' }}>
+  <input
+    type="checkbox"
+    checked={accept}
+    onChange={e => setAccept(e.target.checked)}
+  />
+  J'accepte les conditions d'utilisation
+</label>
           <button className="btn btn-primary" type="submit" disabled={loading}>
             {loading ? "Création..." : "S'inscrire"}
           </button>
