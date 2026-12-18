@@ -12,6 +12,7 @@ export default function Register() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [accept, setAccept] = useState(false);
+  const [show, setShow] = useState(false);
   const navigate = useNavigate();
 
   const checks = {
@@ -103,7 +104,7 @@ export default function Register() {
           <label className="label">Mot de passe</label>
           //<input className="input" type="password" placeholder="Mot de passe fort" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <div className="input-group">
-            <input className="input" type="password" placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
+            <input className="input" type={ show ? "text" : "password"} placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
             <button type="button" className="btn-small" onClick={() => setShow(!show)}>{show ? "Masquer" : "Afficher"}</button>
           </div>
           {password && (
