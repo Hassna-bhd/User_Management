@@ -1,11 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { createClient } from '@supabase/supabase-js'
+
+
+const supabaseAdmin = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_ANON_KEY,
+  { auth: { storageKey: 'secondary-auth', persistSession: false, autoRefreshToken: false } }
+)
 
 export default function Admin() {
   const [users, setUsers] = useState([])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  // --- AJOUT 2 : state pour le mot de passe ---
+  const [password, setPassword] = useState('')
   const navigate = useNavigate()
 
   async function loadUsers() {
@@ -24,18 +34,33 @@ export default function Admin() {
     checkAdmin()
   }, [navigate])
 
+  // --- AJOUT 3 : addUser avec password ---
   async function addUser(e) {
     e.preventDefault()
+
+    // 1. Créer le compte dans Auth (email + password)
+    const { data: authData, error: authError } = await supabaseAdmin.auth.signUp({
+      email: email,
+      password: password,
+      options: { data: { full_name: name } }
+    })
+    if (authError) return alert("Erreur Auth : " + authError.message)
+    if (!authData.user) return alert("Erreur : compte non créé")
+
+    // 2. Créer la ligne dans Profiles avec le même id
     const { error } = await supabase.from('Profiles').insert([{
-      id: crypto.randomUUID(),
+      id: authData.user.id,
       full_name: name,
       email: email,
       role: 'USER',
       status: 'ACTIVE',
       created_at: new Date().toISOString(),
     }])
-    if (error) alert(error.message)
-    else { setName(''); setEmail(''); loadUsers() }
+    if (error) return alert("Erreur Profil : " + error.message)
+
+    alert("Utilisateur créé ! Il peut se connecter avec son email + mot de passe.")
+    setName(''); setEmail(''); setPassword('')
+    loadUsers()
   }
 
   async function deleteUser(id) {
@@ -52,7 +77,6 @@ export default function Admin() {
     loadUsers()
   }
 
-  
   async function toggleStatus(u) {
     const newStatus = u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
     const { error } = await supabase.from('Profiles').update({ status: newStatus }).eq('id', u.id)
@@ -70,6 +94,8 @@ export default function Admin() {
         <form onSubmit={addUser} className="input-group">
           <input className="input" placeholder="Nom" value={name} onChange={e => setName(e.target.value)} required />
           <input className="input" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
+          {/* --- AJOUT 4 : le champ mot de passe dans le formulaire --- */}
+          <input className="input" type="password" placeholder="Mot de passe (min 6 caractères)" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
           <button type="submit" className="btn btn-primary" style={{ width: 'auto', padding: '13px 18px' }}>+ Ajouter</button>
         </form>
 
