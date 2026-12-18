@@ -38,35 +38,49 @@ export default function Register() {
   };
 
   const handleRegister = async (e) => {
-    e.preventDefault();
-    setError("");
-    setSuccess("");
+  const handleRegister = async (e) => {
+  e.preventDefault();
+  setError("");
+  setSuccess("");
 
-    if (!isStrong) {
-      setError("Votre mot de passe doit être Fort : 8 caractères, majuscule, minuscule, chiffre et caractère spécial.");
+  if (!isStrong) {
+    setError("Votre mot de passe doit être Fort : 8 caractères, majuscule, minuscule, chiffre et caractère spécial.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    setError("Les deux mots de passe ne correspondent pas.");
+    return;
+  }
+
+  setLoading(true);
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { full_name: fullName } },
+  });
+  setLoading(false);
+
+  if (error) {
+    
+    if (error.message.includes("already registered") || error.message.includes("already exists")) {
+      setError("Cet adresse email existe déjà. Veuillez vous connecter.");
+      setTimeout(() => navigate("/login"), 2000);
       return;
     }
+    setError(error.message);
+    return;
+  }
 
-    if (password !== confirmPassword) {
-      setError("Les deux mots de passe ne correspondent pas.");
-      return;
-    }
+  if (data.user && data.user.identities && data.user.identities.length === 0) {
+    setError("Cet adresse email existe déjà. Veuillez vous connecter.");
+    setTimeout(() => navigate("/login"), 2000);
+    return;
+  }
 
-    setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName } },
-    });
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
-    } else {
-      setSuccess("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
-      setTimeout(() => navigate("/login"), 1500);
-    }
-  };
+  setSuccess("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
+  setTimeout(() => navigate("/login"), 1500);
+};
 
   return (
     <div className="page-center">
