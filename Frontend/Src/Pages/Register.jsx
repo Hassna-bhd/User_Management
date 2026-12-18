@@ -101,8 +101,11 @@ export default function Register() {
           <input className="input" type="email" placeholder="exemple@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
 
           <label className="label">Mot de passe</label>
-          <input className="input" type="password" placeholder="Mot de passe fort" value={password} onChange={(e) => setPassword(e.target.value)} required />
-
+          //<input className="input" type="password" placeholder="Mot de passe fort" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <div className="input-group">
+            <input className="input" type={show ? "text" : "password"} placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
+            <button type="button" className="btn-small" onClick={() => setShow(!show)}>{show ? "Masquer" : "Afficher"}</button>
+          </div>
           {password && (
             <div style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
