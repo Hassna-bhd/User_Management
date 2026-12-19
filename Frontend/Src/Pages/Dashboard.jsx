@@ -89,7 +89,7 @@ export default function Dashboard() {
             <br />
             <small>Contactez l'administrateur.</small>
             <br />
-            <u style={{ cursor: "pointer" }}>Contacter →</u>
+            <a style={{ cursor: "pointer" }} href="mailto:hassnaa.bahadou@gmail.com?subject=Besoin d'aide">Contacter →</a>
           </div>
           <p className="dash-footer">
             © 2026 W&C.
