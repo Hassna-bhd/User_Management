@@ -120,12 +120,20 @@ export default function Admin() {
   }
 
   async function deleteUser(id, email) {
-    if (!confirm('Supprimer cet user ? Il sera supprimé de la liste Profiles. Pour le supprimer aussi de Auth, va dans Supabase > Authentication > Users.')) return
-    // SÉCURISÉ : on supprime seulement dans Profiles, avec RLS (seul ADMIN peut)
-    const { error } = await supabase.from('Profiles').delete().eq('id', id)
-    if (error) return alert("Erreur : " + error.message)
-    setUsers(prev => prev.filter(u => u.id !== id))
+  if (!confirm(`Supprimer ${email} ? Il ne pourra plus se connecter.`)) return
+
+  const { data, error } = await supabase.functions.invoke('delete-user', {
+    body: { user_id: id }
+  })
+
+  if (error || data?.error) {
+    alert("Erreur : " + (data?.error || error.message))
+    return
   }
+
+  setUsers(prev => prev.filter(u => u.id !== id))
+  alert("Utilisateur supprimé partout ✅")
+}
 
   async function toggleRole(u) {
     const newRole = u.role === 'ADMIN' ? 'USER' : 'ADMIN'
