@@ -16,7 +16,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/profile" element={<Profile />} />
+        <Route path="/profile" element={ <ProtectedRoute> <Profile /> <ProtectedRoute> } />
         <Route path="/dashboard" element={ <ProtectedRoute> <Dashboard /> </ProtectedRoute> } />
         <Route path="/admin" element={ <ProtectedRoute needAdmin={true}>  <Admin />  </ProtectedRoute> } />  
       </Routes>
