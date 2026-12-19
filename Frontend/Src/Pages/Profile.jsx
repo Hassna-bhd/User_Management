@@ -5,14 +5,41 @@ import { supabase } from '../lib/supabase'
 export default function Profile() {
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
+  const [userId, setUserId] = useState(null)
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email || ''))
+    async function loadProfile() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      setEmail(user.email || '')
+      setUserId(user.id)
+
+      // Charger le nom déjà enregistré dans profiles
+      const { data } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', user.id)
+        .single()
+
+      if (data) setName(data.full_name || '')
+    }
+    loadProfile()
   }, [])
 
-  function save(e) {
+  async function save(e) {
     e.preventDefault()
-    alert('Profil sauvegardé : ' + name)
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ full_name: name })
+      .eq('id', userId)
+
+    if (error) {
+      alert("Erreur : " + error.message)
+      console.log(error)
+    } else {
+      alert('Profil sauvegardé : ' + name)
+    }
   }
 
   return (
