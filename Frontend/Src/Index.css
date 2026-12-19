@@ -106,4 +106,15 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
   .dash-cards { flex-direction: column; }
   .dash-main { padding: 20px; }
   .dash-title { font-size: 28px; }
-                }
+}
+@media (max-width: 600px) {
+  .admin-form {
+    flex-direction: column;
+  }
+  .admin-form input, .admin-form button {
+    width: 100%;
+  }
+  table {
+    min-width: 600px;
+  }
+}
