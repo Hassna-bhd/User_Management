@@ -7,7 +7,7 @@ export default function Profile() {
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [userId, setUserId] = useState(null)
-  const navigate = useNavigate() ;
+  const navigate = useNavigate() 
   useEffect(() => {
     async function loadProfile() {
       const { data: { user } } = await supabase.auth.getUser()
