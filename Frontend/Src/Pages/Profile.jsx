@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
 import { Link, useNavigate } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+
 
 export default function Profile() {
   const [email, setEmail] = useState('')
