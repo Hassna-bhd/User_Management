@@ -16,7 +16,7 @@ export default function Profile() {
 
       // Charger le nom déjà enregistré dans profiles
       const { data } = await supabase
-        .from('profiles')
+        .from('Profiles')
         .select('full_name')
         .eq('id', user.id)
         .single()
