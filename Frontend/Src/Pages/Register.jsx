@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
-
 export default function Register() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -13,6 +12,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [accept, setAccept] = useState(false);
   const [show, setShow] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const navigate = useNavigate();
 
   const checks = {
@@ -78,8 +78,8 @@ export default function Register() {
       return;
     }
     if (!accept) {
-   setError("Tu dois cocher la case pour accepter les conditions.")
-  return
+      setError("Tu dois cocher la case pour accepter les conditions.")
+      return
     }
     setSuccess("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
     setTimeout(() => navigate("/login"), 1500);
@@ -103,10 +103,11 @@ export default function Register() {
 
           <label className="label">Mot de passe</label>
           
-          <div className="input-group">
-            <input className="input" type={ show ? "text" : "password"} placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
-            <button type="button" className="btn-small" onClick={() => setShow(!show)}>{show ? "Masquer" : "Afficher"}</button>
+          <div className="password-wrap">
+            <input className="input" type={show ? "text" : "password"} placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
+            <button type="button" className="eye-btn" onClick={() => setShow(!show)}>{show ? "🙈" : "👁️"}</button>
           </div>
+
           {password && (
             <div style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
@@ -125,19 +126,21 @@ export default function Register() {
               </ul>
             </div>
           )}
+
           <label className="label">Confirmer le mot de passe</label>
-          <div className="input-group">
-            <input className="input" type={ show ? "text" : "password"} placeholder="Retapez le mot de passe" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
-            <button type="button" className="btn-small" onClick={() => setShow(!show)}>{show ? "Masquer" : "Afficher"}</button>
+          <div className="password-wrap">
+            <input className="input" type={showConfirm ? "text" : "password"} placeholder="Retapez le mot de passe" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
+            <button type="button" className="eye-btn" onClick={() => setShowConfirm(!showConfirm)}>{showConfirm ? "🙈" : "👁️"}</button>
           </div>
+
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, marginBottom: 15, cursor: 'pointer' }}>
-  <input
-    type="checkbox"
-    checked={accept}
-    onChange={e => setAccept(e.target.checked)}
-  />
-  J'accepte les conditions d'utilisation
-</label>
+            <input
+              type="checkbox"
+              checked={accept}
+              onChange={e => setAccept(e.target.checked)}
+            />
+            J'accepte les conditions d'utilisation
+          </label>
           <button className="btn btn-primary" type="submit" disabled={loading || !accept}>
             {loading ? "Création..." : "S'inscrire"}
           </button>
