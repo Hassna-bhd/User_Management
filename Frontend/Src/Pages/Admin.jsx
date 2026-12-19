@@ -9,11 +9,6 @@ const supabaseAdmin = createClient(
   { auth: { storageKey: 'secondary-auth', persistSession: false, autoRefreshToken: false } }
 )
 
-const supabaseService = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY,
-  { auth: { persistSession: false, autoRefreshToken: false } }
-)
 
 export default function Admin() {
   const [users, setUsers] = useState([])
@@ -24,6 +19,11 @@ export default function Admin() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
+
+
+  const [search, setSearch] = useState('')
+  const [filterRole, setFilterRole] = useState('ALL')
+  const [filterStatus, setFilterStatus] = useState('ALL')
 
   const checks = {
     length: password.length >= 8,
@@ -61,6 +61,17 @@ export default function Admin() {
     }
     checkAdmin()
   }, [navigate])
+
+  
+  const filteredUsers = users.filter((u) => {
+    const q = search.toLowerCase().trim()
+    const matchSearch = !q ||
+      u.full_name?.toLowerCase().includes(q) ||
+      u.email?.toLowerCase().includes(q)
+    const matchRole = filterRole === 'ALL' || u.role === filterRole
+    const matchStatus = filterStatus === 'ALL' || u.status === filterStatus
+    return matchSearch && matchRole && matchStatus
+  })
 
   async function addUser(e) {
     e.preventDefault()
@@ -109,12 +120,8 @@ export default function Admin() {
   }
 
   async function deleteUser(id, email) {
-    if (!confirm('Supprimer cet user ? Il sera supprimé partout, tu pourras le re-créer après.')) return
-    const { error: authError } = await supabaseService.auth.admin.deleteUser(id)
-    if (authError) {
-      alert("Erreur Auth : " + authError.message + "\n\nSi ça ne marche pas, supprime-le à la main dans Supabase > Authentication > Users")
-      return
-    }
+    if (!confirm('Supprimer cet user ? Il sera supprimé de la liste Profiles. Pour le supprimer aussi de Auth, va dans Supabase > Authentication > Users.')) return
+    // SÉCURISÉ : on supprime seulement dans Profiles, avec RLS (seul ADMIN peut)
     const { error } = await supabase.from('Profiles').delete().eq('id', id)
     if (error) return alert("Erreur : " + error.message)
     setUsers(prev => prev.filter(u => u.id !== id))
@@ -171,11 +178,37 @@ export default function Admin() {
             </div>
           )}
         </form>
+
+        {/* --- BARRE DE RECHERCHE + FILTRES --- */}
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '20px 0 10px' }}>
+          <input
+            className="input"
+            style={{ flex: 2, minWidth: 200 }}
+            placeholder="🔍 Rechercher par nom ou email..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+          <select className="input" style={{ flex: 1, minWidth: 120 }} value={filterRole} onChange={e => setFilterRole(e.target.value)}>
+            <option value="ALL">Tous les rôles</option>
+            <option value="USER">USER</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+          <select className="input" style={{ flex: 1, minWidth: 120 }} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+            <option value="ALL">Tous les statuts</option>
+            <option value="ACTIVE">Actif</option>
+            <option value="SUSPENDED">Suspendu</option>
+          </select>
+          {(search || filterRole !== 'ALL' || filterStatus !== 'ALL') && (
+            <button className="btn-small" onClick={() => { setSearch(''); setFilterRole('ALL'); setFilterStatus('ALL') }}>✕ Effacer</button>
+          )}
+        </div>
+        <p className="card-subtitle">{filteredUsers.length} utilisateur(s) trouvé(s) sur {users.length}</p>
+
         <div className="table-scroll">
         <table className="admin-table">
           <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Action</th></tr></thead>
           <tbody>
-            {users.map(u => (
+            {filteredUsers.map(u => (
               <tr key={u.id}>
                 <td>{u.full_name}</td>
                 <td>{u.email}</td>
@@ -191,7 +224,7 @@ export default function Admin() {
           </tbody>
         </table>
         </div>
-        {users.length === 0 && <p className="card-subtitle mt-15">Aucun user.</p>}
+        {filteredUsers.length === 0 && <p className="card-subtitle mt-15">Aucun user trouvé pour cette recherche.</p>}
       </div>
     </div>
   )
