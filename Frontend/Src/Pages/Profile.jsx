@@ -28,21 +28,20 @@ export default function Profile() {
   }, [])
 
   async function save(e) {
-    e.preventDefault()
+  e.preventDefault()
 
-    const { error } = await supabase
-      .from('Profiles')
-      .update({ full_name: name })
-      .eq('id', userId)
+  const { error } = await supabase
+    .from('profiles')
+    .update({ full_name: name })
+    .eq('id', userId)
 
-    if (error) {
-      alert("Erreur : " + error.message)
-      console.log(error)
-    } else {
-      alert('Profil sauvegardé : ' + name)
-    }
+  if (error) {
+    alert("Erreur : " + error.message)
+  } else {
+    alert('Profil sauvegardé : ' + name)
+    navigate('/dashboard') // <-- Retour au dashboard après OK
   }
-
+  }
   return (
     <div className="page-center">
       <div className="card">
