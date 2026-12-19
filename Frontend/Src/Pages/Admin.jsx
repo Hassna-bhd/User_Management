@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { createClient } from '@supabase/supabase-js'
 
-// Pour créer un user sans te déconnecter
 const supabaseAdmin = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY,
@@ -142,7 +141,7 @@ export default function Admin() {
         <h1>Admin - Users</h1>
         <p className="card-subtitle">Gérer les utilisateurs</p>
         {error && <div className="error-box">{error}</div>}
-        <form onSubmit={addUser}>
+        <form onSubmit={addUser} className="admin-form">
           <div className="input-group">
             <input className="input" placeholder="Nom" value={name} onChange={e => setName(e.target.value)} required />
             <input className="input" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
@@ -172,7 +171,8 @@ export default function Admin() {
             </div>
           )}
         </form>
-        <table>
+        <div className="table-scroll">
+        <table className="admin-table">
           <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Action</th></tr></thead>
           <tbody>
             {users.map(u => (
@@ -190,6 +190,7 @@ export default function Admin() {
             ))}
           </tbody>
         </table>
+        </div>
         {users.length === 0 && <p className="card-subtitle mt-15">Aucun user.</p>}
       </div>
     </div>
