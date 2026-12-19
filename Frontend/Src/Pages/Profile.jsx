@@ -30,7 +30,7 @@ export default function Profile() {
     e.preventDefault()
 
     const { error } = await supabase
-      .from('profiles')
+      .from('Profiles')
       .update({ full_name: name })
       .eq('id', userId)
 
