@@ -11,40 +11,38 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
-  e.preventDefault();
-  setError("");
-  setLoading(true);
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-  if (error) {
+    if (error) {
+      setLoading(false);
+      setError("Email ou mot de passe incorrect.");
+      return;
+    }
+
+    const { data: profile } = await supabase
+      .from("Profiles")
+      .select("status, role")
+      .eq("id", data.user.id)
+      .single();
+
+    if (profile && profile.status === "SUSPENDED") {
+      await supabase.auth.signOut();
+      setLoading(false);
+      setError("Votre compte est SUSPENDED. Veuillez contacter l'administrateur.");
+      return;
+    }
+
     setLoading(false);
-    setError("Email ou mot de passe incorrect.");
-    return;
-  }
-
-
-  const { data: profile } = await supabase
-    .from("Profiles")
-    .select("status, role")
-    .eq("id", data.user.id)
-    .single();
-
-  if (profile && profile.status === "SUSPENDED") {
-    
-    await supabase.auth.signOut();
-    setLoading(false);
-    setError("Votre compte est SUSPENDED. Veuillez contacter l'administrateur.");
-    return;
-  }
-
-  setLoading(false);
-  if (profile?.role === "ADMIN") navigate("/admin");
-  else navigate("/dashboard");
-};
+    if (profile?.role === "ADMIN") navigate("/admin");
+    else navigate("/dashboard");
+  };
 
   return (
     <div className="page-center">
@@ -53,10 +51,12 @@ export default function Login() {
         <p className="card-subtitle">Ravi de te revoir, connecte-toi</p>
         <form onSubmit={handleLogin}>
           <input className="input" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-          <div className="input-group">
+          
+          <div className="password-wrap">
             <input className="input" type={show ? "text" : "password"} placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)} required />
-            <button type="button" className="btn-small" onClick={() => setShow(!show)}>{show ? "Masquer" : "Afficher"}</button>
+            <button type="button" className="eye-btn" onClick={() => setShow(!show)}>{show ? "🙈" : "👁️"}</button>
           </div>
+
           {error && <div className="error-box">{error}</div>}
           <button disabled={loading} className="btn btn-primary">{loading ? "Connexion..." : "Se connecter"}</button>
         </form>
