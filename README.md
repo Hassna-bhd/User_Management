@@ -75,12 +75,11 @@ L'application repose sur un système de contrôle d'accès basé sur les rôles 
 🧪 Identifiants de Test
 
 
-### 👑 Compte Administrateur (`ADMIN`)
-* **Email :** `admin@exemple.com`
-* **Mot de passe :** `Admin123!`
+ 👑 Compte Administrateur 
+Email :test@admin.com
+Mot de passe :1A2z3E4r@
 
-### 👤 Compte Utilisateur Standard (`USER`)
-* **Email :** `user@exemple.com`
-* **Mot de passe :** `User123!`
+👤 Compte Utilisateur Standard 
+Email :test1@gmail.com
+Mot de passe :WXC123v.
 
-> ⚠️ **Note de sécurité :** Veillez à supprimer ou modifier ces identifiants avant toute mise en production.
