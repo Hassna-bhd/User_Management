@@ -49,7 +49,7 @@ export default function Dashboard() {
   };
 
   if (!user) return <p style={{ padding: 20 }}>Chargement...</p>;
-  if (!profile) return <p style={{ padding: 20 }}>Création de ton profil...</p>;
+  if (!profile) return <p style={{ padding: 20 }}>Préparation de ton profil...</p>;
 
   const nom = profile.full_name || user.email.split("@")[0];
   const dateInscription = new Date(user.created_at).toLocaleDateString("fr-FR", {
