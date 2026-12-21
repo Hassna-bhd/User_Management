@@ -154,7 +154,7 @@ export default function Admin() {
       <Link to="/dashboard" className="link">← Retour Dashboard</Link>
       <div className="card-wide mt-15">
         <h1>Admin - Users</h1>
-        <p className="card-subtitle">Gérer les utilisateurs</p>
+        <p className="card-subtitle">⊞ &nbsp; Gérer les utilisateurs</p>
         {error && <div className="error-box">{error}</div>}
         <form onSubmit={addUser} className="admin-form">
           <div className="input-group">
