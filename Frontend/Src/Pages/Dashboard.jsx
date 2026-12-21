@@ -78,7 +78,7 @@ export default function Dashboard() {
           </div>
           {profile?.role === 'ADMIN' && (
             <div className="dash-menu-item" onClick={() => navigate("/admin")}>
-           &nbsp; Gérer les utilisateurs 
+           ⊞ &nbsp; Gérer les utilisateurs 
           </div>
       )}
         </div>
