@@ -76,7 +76,7 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
   font-size: 20px;
 }
 
-table { display: block; overflow-x: auto; white-space: nowrap; width: 100%; border-collapse: collapse; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { background: #f8fafc; padding: 12px 10px; text-align: left; font-size: 12px; color: var(--text-muted); }
 td { padding: 12px 10px; border-bottom: 1px solid var(--border); }
 select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border); }
@@ -124,6 +124,8 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
 .dash-info-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; }
 .dash-btn-edit { padding: 6px 12px; background: #fff; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; }
 .dash-info-table { width: 100%; border-collapse: collapse; }
+.dash-info-table th:first-child, .dash-info-table td:first-child { width: 30% ;}
+.dash-info-table th:last-child, dash-info-table td:last-child { width: 70%; }
 .dash-info-table th { background: #f2f2f2; text-align: left; padding: 12px; }
 .dash-info-table td { padding: 12px; border-top: 1px solid #eee; }
 .dash-badge { border: 1px solid #ccc; padding: 3px 10px; border-radius: 20px; font-size: 13px; }
@@ -145,7 +147,7 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
   .admin-form input, .admin-form button, .admin-form select {
     width: 100%;
   }
-  table {
+  .table-scroll table {
     min-width: 600px;
   }
   .card { padding: 24px 20px; }
