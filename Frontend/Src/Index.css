@@ -154,14 +154,19 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
   .dash-title { font-size: 28px; }
 }
 @media (max-width: 600px) {
-  .admin-form {
+  .admin-form,
+  .flex-gap {
     flex-direction: column !important;
     flex-wrap: nowrap !important;
   }
   .admin-form .input,
   .admin-form select,
   .admin-form .password-wrap,
-  .admin-form button {
+  .admin-form button,
+  .flex-gap .input,
+  .flex-gap select,
+  .flex-gap .password-wrap,
+  .flex-gap button {
     width: 100% !important;
     flex: none !important;
     min-width: 0 !important;
@@ -179,5 +184,4 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
     min-width: 600px;
   }
   .card { padding: 24px 20px; }
-  .flex-gap { flex-direction: column; }
 }
