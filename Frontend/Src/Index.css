@@ -154,22 +154,29 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
   .dash-title { font-size: 28px; }
 }
 @media (max-width: 600px) {
-  .admin-form,
-  .flex-gap {
+  .admin-form {
     flex-direction: column !important;
     flex-wrap: nowrap !important;
   }
-  .admin-form .input,
-  .admin-form select,
-  .admin-form .password-wrap,
-  .admin-form button,
-  .flex-gap .input,
-  .flex-gap select,
-  .flex-gap .password-wrap,
-  .flex-gap button {
+  .admin-form .input-group {
+    width: 100% !important;
+    flex: none !important;
+  }
+  .input-group {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+  .input-group .input,
+  .input-group .btn-small,
+  .input-group button {
     width: 100% !important;
     flex: none !important;
     min-width: 0 !important;
+  }
+  .input-group .btn-small {
+    padding: 13px !important;
   }
   .password-wrap {
     width: 100% !important;
