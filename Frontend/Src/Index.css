@@ -155,21 +155,24 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
 }
 @media (max-width: 600px) {
   .admin-form {
-    flex-direction: column;
-    flex-wrap: nowrap;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
   }
-  .admin-form input, .admin-form button, .admin-form .password-wrap, .admin-form select {
-    width: 100%;
+  .admin-form .input,
+  .admin-form select,
+  .admin-form .password-wrap,
+  .admin-form button {
+    width: 100% !important;
     flex: none !important;
-    min-width: 0;
+    min-width: 0 !important;
   }
   .password-wrap {
-    width: 100%;
+    width: 100% !important;
   }
   .password-wrap .input {
     padding-right: 45px;
   }
-  eye-btn {
+  .eye-btn {
     right: 12px;
   }
   .table-scroll table {
