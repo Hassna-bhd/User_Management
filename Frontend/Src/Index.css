@@ -1,7 +1,7 @@
 :root {
-  --primary: #059669/*#6366f1*/;
-  --primary-dark: #047857/*#4f46e5*/;
-  --primary-light: #ecfdf5/*#eef2ff*/;
+  --primary: #0f172a/*#6366f1*/;
+  --primary-dark: #020617/*#4f46e5*/;
+  --primary-light: #f1f5f9/*#eef2ff*/;
   --bg: #f8fafc;
   --text: #0f172a;
   --text-muted: #64748b;
@@ -17,7 +17,7 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
   min-height: 100vh;
   display: flex; align-items: center; justify-content: center;
   padding: 20px;
-  background: #f0fdf4 /*linear-gradient(135deg, #eff6ff /*#6366f1*/ 0%, #f8fafc/*#8b5cf6*/ 60%, #dbeafe/*#ec4899*/ 100%)*/;
+  background: #0f172a /*linear-gradient(135deg, #eff6ff /*#6366f1*/ 0%, #f8fafc/*#8b5cf6*/ 60%, #dbeafe/*#ec4899*/ 100%)*/;
 }
 .container { max-width: 800px; margin: 30px auto; padding: 20px; }
 
