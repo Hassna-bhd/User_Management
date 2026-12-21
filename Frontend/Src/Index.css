@@ -93,7 +93,22 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
   width: 100%;
   border-collapse: collapse;
 }
-
+.admin-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+.admin-form .input, .admin-form select, .admin-form .password-wrap {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.admin-form .password-wrap .input {
+  width: 100%;
+}
+.admin-form button {
+  flex-shrink: 0;
+}
 .dash-layout { display: flex;width: 100%; align-items: stretch; min-height: 100vh; background: #fff; font-family: Arial, sans-serif; }
 .dash-sidebar { width: 260px; border-right: 1px solid #e5e5e5; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
 .dash-logo-box { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
@@ -140,12 +155,22 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
 }
 @media (max-width: 600px) {
   .admin-form {
-    display: flex;
     flex-direction: column;
-    gap: 10px;
+    flex-wrap: nowrap;
   }
-  .admin-form input, .admin-form button, .admin-form select {
+  .admin-form input, .admin-form button, .admin-form .password-wrap, .admin-form select {
     width: 100%;
+    flex: none !important;
+    min-width: 0;
+  }
+  .password-wrap {
+    width: 100%;
+  }
+  .password-wrap .input {
+    padding-right: 45px;
+  }
+  eye-btn {
+    right: 12px;
   }
   .table-scroll table {
     min-width: 600px;
