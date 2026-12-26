@@ -13,7 +13,7 @@
 
 - Pages publiques : `/login` (email + mot de passe, bouton œil), `/register` (nom, email, mot de passe fort avec jauge, conditions), `/forgot-password`.
 - Pages connectées : `/dashboard` (cartes rôle/statut/date, tableau d'infos, sidebar), `/profile` (modification du nom).
-- Page admin `/admin` : créer des comptes, recherche/filtres, bascule de rôle, suspension/activation, suppression.
+- Page admin `/admin` : créer des comptes, recherche/filtres, bascule de rôle, suspension/activation, suppression (avec confirmation).
 - La sidebar du Dashboard n'affiche le lien admin que pour les ADMIN.
 - Pattern de route protégée réutilisable acceptant un rôle requis.
 
@@ -28,12 +28,11 @@
   - Chaque utilisateur connecté ne lit que sa fiche ; seuls les ADMIN lisent toutes les fiches (vérification côté base, la page Admin continue de fonctionner).
   - Création limitée à sa propre fiche, avec rôle `USER` et statut `ACTIVE` forcés (auto-promotion impossible).
   - Modification limitée au nom ; un déclencheur annule toute tentative de changer son propre rôle/statut/email/id.
-  - Suppression interdite depuis l'application : passera par la fonction serveur `delete-user` (non déployée — le bouton Supprimer de la page Admin échoue d'ici là).
   - Aucun accès pour `anon` ; droits par défaut de `anon` retirés ; la fonction du déclencheur n'est pas appelable de l'extérieur.
+- **Fonction serveur `delete-user` déployée** : la suppression depuis la page Admin est effective (aucune modification du code front nécessaire). Vérifications côté serveur : appelant connecté avec rôle ADMIN et non suspendu ; auto-suppression interdite ; supprime le compte auth et la fiche `Profiles` liée.
 - Audit initial effectué en lecture seule, sans lancement de serveur ni modification de code (consigne du 1er tour).
 
 ## Open questions & assumptions
 
 - **Premier compte ADMIN à nommer manuellement** : aucune règle ne permet l'auto-promotion (voulu). Une commande SQL est à exécuter dans l'éditeur Supabase une fois le compte créé — à fournir à l'utilisateur.
 - Extension prévue mais non confirmée : rôles MENTOR et INTERN (généraliser la route protégée, options dans la page Admin, redirection par rôle).
-- Déployer la fonction serveur `delete-user` pour rendre effective la suppression côté Admin.
