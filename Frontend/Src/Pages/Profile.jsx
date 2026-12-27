@@ -7,7 +7,8 @@ export default function Profile() {
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [userId, setUserId] = useState(null)
-  const navigate = useNavigate() 
+  const [hasProfile, setHasProfile] = useState(true)
+  const navigate = useNavigate()
   useEffect(() => {
     async function loadProfile() {
       const { data: { user } } = await supabase.auth.getUser()
@@ -15,20 +16,43 @@ export default function Profile() {
       setEmail(user.email || '')
       setUserId(user.id)
 
-      // Charger le nom déjà enregistré dans profiles
       const { data } = await supabase
         .from('Profiles')
         .select('full_name')
         .eq('id', user.id)
-        .single()
+        .maybeSingle()
 
-      if (data) setName(data.full_name || '')
+      if (data) {
+        setHasProfile(true)
+        setName(data.full_name || '')
+      } else {
+        setHasProfile(false)
+      }
     }
     loadProfile()
   }, [])
 
   async function save(e) {
   e.preventDefault()
+
+  if (!hasProfile) {
+    const { error: insertError } = await supabase
+      .from('Profiles')
+      .insert({
+        id: userId,
+        full_name: name,
+        email,
+        role: 'USER',
+        status: 'ACTIVE',
+      })
+
+    if (insertError) {
+      alert("Erreur : " + insertError.message)
+      return
+    }
+    navigate('/dashboard')
+    return
+  }
 
   const { error } = await supabase
     .from('Profiles')
@@ -37,10 +61,10 @@ export default function Profile() {
 
   if (error) {
     alert("Erreur : " + error.message)
-  } else {
-    alert('Profil sauvegardé : ' + name)
-    navigate('/dashboard') // <-- Retour au dashboard après OK
+    return
   }
+
+  navigate('/dashboard') // <-- Retour au dashboard après OK
   }
   return (
     <div className="page-center">

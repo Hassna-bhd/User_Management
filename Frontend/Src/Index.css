@@ -140,7 +140,7 @@ select { padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--border)
 .dash-btn-edit { padding: 6px 12px; background: #fff; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; }
 .dash-info-table { width: 100%; border-collapse: collapse; }
 .dash-info-table th:first-child, .dash-info-table td:first-child { width: 30% ;}
-.dash-info-table th:last-child, dash-info-table td:last-child { width: 70%; }
+.dash-info-table th:last-child, .dash-info-table td:last-child { width: 70%; }
 .dash-info-table th { background: #f2f2f2; text-align: left; padding: 12px; }
 .dash-info-table td { padding: 12px; border-top: 1px solid #eee; }
 .dash-badge { border: 1px solid #ccc; padding: 3px 10px; border-radius: 20px; font-size: 13px; }
