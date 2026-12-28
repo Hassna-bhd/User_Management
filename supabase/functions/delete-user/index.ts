@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
       .eq("id", user.id)
       .single();
 
-    if (callerError || !callerProfile || callerProfile.role !== "ADMIN" || callerProfile.status === "SUSPENDED") {
+    if (callerError || !callerProfile || callerProfile.role !== "ADMIN" || callerProfile.status !== "ACTIVE") {
       return new Response(JSON.stringify({ error: "Accès réservé aux administrateurs" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
