@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
 export default function ProtectedRoute({ children, needAdmin = false }) {
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
+  const [suspended, setSuspended] = useState(false);
   useEffect(() => {
     const check = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -12,17 +13,25 @@ export default function ProtectedRoute({ children, needAdmin = false }) {
         setLoading(false);
         return;
       }
+      const { data: profile } = await supabase
+        .from("Profiles")
+        .select("role, status")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profile?.status === "SUSPENDED") {
+        await supabase.auth.signOut();
+        setSuspended(true);
+        setLoading(false);
+        return;
+      }
+
       if (!needAdmin) {
         setAllowed(true);
         setLoading(false);
         return;
       }
-      const { data: profile } = await supabase
-        .from("Profiles")
-        .select("role, status")
-        .eq("id", user.id)
-        .single();
-      if (profile?.role === "ADMIN" && profile?.status !== "SUSPENDED") {
+      if (profile?.role === "ADMIN") {
         setAllowed(true);
       }
       setLoading(false);
@@ -30,6 +39,19 @@ export default function ProtectedRoute({ children, needAdmin = false }) {
     check();
   }, [needAdmin]);
   if (loading) return <p className="text-center mt-15">Chargement...</p>;
+  if (suspended) {
+    return (
+      <div className="page-center">
+        <div className="card">
+          <h1>Compte suspendu</h1>
+          <p className="card-subtitle">
+            Votre compte est SUSPENDED. Veuillez contacter l'administrateur.
+          </p>
+          <Link className="link" to="/login">Retour à la connexion</Link>
+        </div>
+      </div>
+    );
+  }
   if (!allowed) return <Navigate to="/login" replace />;
   return children;
 }

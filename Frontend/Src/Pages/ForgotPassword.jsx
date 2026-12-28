@@ -8,7 +8,7 @@ export default function ForgotPassword() {
 
   async function handleReset(e) {
     e.preventDefault();
-    await supabase.auth.resetPasswordForEmail(email);
+    await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/reset-password" });
     setSent(true);
   }
 

@@ -54,6 +54,11 @@ export default function Register() {
       return;
     }
 
+    if (!accept) {
+      setError("Tu dois cocher la case pour accepter les conditions.");
+      return;
+    }
+
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -76,10 +81,6 @@ export default function Register() {
       setError("Cet adresse email existe déjà. Veuillez vous connecter.");
       setTimeout(() => navigate("/login"), 2000);
       return;
-    }
-    if (!accept) {
-      setError("Tu dois cocher la case pour accepter les conditions.")
-      return
     }
     setSuccess("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
     setTimeout(() => navigate("/login"), 1500);

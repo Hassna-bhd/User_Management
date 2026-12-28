@@ -1,0 +1,9 @@
+{
+  "projectId": "73935909",
+  "functions": {
+    "delete-user": {
+      "hasChanged": false,
+      "hash": "ad9ae05e46c695ce1195a7bc72e416dbf1cdabacbfa0034ef49f40e380963dea"
+    }
+  }
+}

@@ -30,17 +30,23 @@ export default function Login() {
       .from("Profiles")
       .select("status, role")
       .eq("id", data.user.id)
-      .single();
+      .maybeSingle();
 
-    if (profile && profile.status === "SUSPENDED") {
+    if (profile?.status === "SUSPENDED") {
       await supabase.auth.signOut();
       setLoading(false);
       setError("Votre compte est SUSPENDED. Veuillez contacter l'administrateur.");
       return;
     }
 
+    if (!profile) {
+      setLoading(false);
+      navigate("/dashboard");
+      return;
+    }
+
     setLoading(false);
-    if (profile?.role === "ADMIN") navigate("/admin");
+    if (profile.role === "ADMIN") navigate("/admin");
     else navigate("/dashboard");
   };
 

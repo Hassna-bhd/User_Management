@@ -21,7 +21,9 @@ export default function Admin() {
   const navigate = useNavigate()
 
 
+  const [me, setMe] = useState(null)
   const [search, setSearch] = useState('')
+
   const [filterRole, setFilterRole] = useState('ALL')
   const [filterStatus, setFilterStatus] = useState('ALL')
 
@@ -57,6 +59,7 @@ export default function Admin() {
       if (!user) return navigate("/login")
       const { data: prof } = await supabase.from('Profiles').select('*').eq('id', user.id).single()
       if (prof?.role !== 'ADMIN') return navigate("/dashboard")
+      setMe(user)
       loadUsers()
     }
     checkAdmin()
@@ -136,6 +139,10 @@ export default function Admin() {
 }
 
   async function toggleRole(u) {
+    if (me && u.id === me.id) {
+      alert("Vous ne pouvez pas changer votre propre rôle.")
+      return
+    }
     const newRole = u.role === 'ADMIN' ? 'USER' : 'ADMIN'
     const { error } = await supabase.from('Profiles').update({ role: newRole }).eq('id', u.id)
     if (error) return alert("Erreur : " + error.message)
@@ -143,6 +150,10 @@ export default function Admin() {
   }
 
   async function toggleStatus(u) {
+    if (me && u.id === me.id) {
+      alert("Vous ne pouvez pas suspendre votre propre compte.")
+      return
+    }
     const newStatus = u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
     const { error } = await supabase.from('Profiles').update({ status: newStatus }).eq('id', u.id)
     if (error) return alert("Erreur : " + error.message)
