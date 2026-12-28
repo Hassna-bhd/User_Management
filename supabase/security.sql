@@ -20,4 +20,16 @@ drop trigger if exists trg_protect_profile on public."Profiles";
 create trigger trg_protect_profile
   before update on public."Profiles"
   for each row execute function public.protect_profile_fields();
-alter function public.is_admin() set search_path = public;
+create or replace function public.is_admin()
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  return exists (
+    select 1 from public."Profiles"
+    where id = auth.uid() and role = 'ADMIN' and status = 'ACTIVE'
+  );
+end;
+$$;
