@@ -1,21 +1,29 @@
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
+interface PasswordChecks {
+  length: boolean;
+  upper: boolean;
+  lower: boolean;
+  number: boolean;
+  special: boolean;
+}
+
 export default function Register() {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [accept, setAccept] = useState(false);
-  const [show, setShow] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
+  const [fullName, setFullName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [accept, setAccept] = useState<boolean>(false);
+  const [show, setShow] = useState<boolean>(false);
+  const [showConfirm, setShowConfirm] = useState<boolean>(false);
   const navigate = useNavigate();
 
-  const checks = {
+  const checks: PasswordChecks = {
     length: password.length >= 8,
     upper: /[A-Z]/.test(password),
     lower: /[a-z]/.test(password),
@@ -23,23 +31,23 @@ export default function Register() {
     special: /[!@#$%^&*(),.?":{}|<>]/.test(password),
   };
 
-  const score = Object.values(checks).filter(Boolean).length;
-  const isStrong = score === 5;
+  const score: number = Object.values(checks).filter(Boolean).length;
+  const isStrong: boolean = score === 5;
 
-  const getStrengthText = () => {
+  const getStrengthText = (): string => {
     if (!password) return "";
     if (score <= 2) return "Faible";
     if (score <= 4) return "Moyen";
     return "Fort";
   };
 
-  const getStrengthColor = () => {
+  const getStrengthColor = (): string => {
     if (score <= 2) return "#ef4444";
     if (score <= 4) return "#f59e0b";
     return "#16a34a";
   };
 
-  const handleRegister = async (e) => {
+  const handleRegister = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setError("");
     setSuccess("");
@@ -97,15 +105,15 @@ export default function Register() {
 
         <form onSubmit={handleRegister}>
           <label className="label">Nom complet</label>
-          <input className="input" type="text" placeholder="Nom Prénom" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+          <input className="input" type="text" placeholder="Nom Prénom" value={fullName} onChange={(e: ChangeEvent<HTMLInputElement>) => setFullName(e.target.value)} required />
 
           <label className="label">Email</label>
-          <input className="input" type="email" placeholder="exemple@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input className="input" type="email" placeholder="exemple@gmail.com" value={email} onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} required />
 
           <label className="label">Mot de passe</label>
           
           <div className="password-wrap">
-            <input className="input" type={show ? "text" : "password"} placeholder="Mot de passe fort" value={password} onChange={e => setPassword(e.target.value)} required />
+            <input className="input" type={show ? "text" : "password"} placeholder="Mot de passe fort" value={password} onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} required />
             <button type="button" className="eye-btn" onClick={() => setShow(!show)}>{show ? "🙈" : "👁️"}</button>
           </div>
 
@@ -130,7 +138,7 @@ export default function Register() {
 
           <label className="label">Confirmer le mot de passe</label>
           <div className="password-wrap">
-            <input className="input" type={showConfirm ? "text" : "password"} placeholder="Retapez le mot de passe" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
+            <input className="input" type={showConfirm ? "text" : "password"} placeholder="Retapez le mot de passe" value={confirmPassword} onChange={(e: ChangeEvent<HTMLInputElement>) => setConfirmPassword(e.target.value)} required />
             <button type="button" className="eye-btn" onClick={() => setShowConfirm(!showConfirm)}>{showConfirm ? "🙈" : "👁️"}</button>
           </div>
 
@@ -138,7 +146,7 @@ export default function Register() {
             <input
               type="checkbox"
               checked={accept}
-              onChange={e => setAccept(e.target.checked)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setAccept(e.target.checked)}
             />
             J'accepte les conditions d'utilisation
           </label>
