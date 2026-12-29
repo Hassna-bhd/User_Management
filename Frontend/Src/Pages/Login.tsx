@@ -1,16 +1,17 @@
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useNavigate, Link } from "react-router-dom";
+import type { Profile } from "../types/profile";
 
 export default function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [show, setShow] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const handleLogin = async (e) => {
+  const handleLogin = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setError("");
     setLoading(true);
@@ -30,7 +31,7 @@ export default function Login() {
       .from("Profiles")
       .select("status, role")
       .eq("id", data.user.id)
-      .maybeSingle();
+      .maybeSingle<Pick<Profile, "role" | "status">>();
 
     if (profile?.status === "SUSPENDED") {
       await supabase.auth.signOut();
@@ -56,10 +57,10 @@ export default function Login() {
         <h1>Connexion</h1>
         <p className="card-subtitle">Ravi de te revoir, connecte-toi</p>
         <form onSubmit={handleLogin}>
-          <input className="input" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
+          <input className="input" type="email" placeholder="Email" value={email} onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} required />
           
           <div className="password-wrap">
-            <input className="input" type={show ? "text" : "password"} placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)} required />
+            <input className="input" type={show ? "text" : "password"} placeholder="Mot de passe" value={password} onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} required />
             <button type="button" className="eye-btn" onClick={() => setShow(!show)}>{show ? "🙈" : "👁️"}</button>
           </div>
 
