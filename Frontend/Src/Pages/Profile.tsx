@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-
 
 export default function Profile() {
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
-  const [userId, setUserId] = useState(null)
+  const [userId, setUserId] = useState<string | null>(null)
   const [hasProfile, setHasProfile] = useState(true)
   const navigate = useNavigate()
+
   useEffect(() => {
     async function loadProfile() {
       const { data: { user } } = await supabase.auth.getUser()
@@ -32,40 +33,42 @@ export default function Profile() {
     loadProfile()
   }, [])
 
-  async function save(e) {
-  e.preventDefault()
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!userId) return
 
-  if (!hasProfile) {
-    const { error: insertError } = await supabase
-      .from('Profiles')
-      .insert({
-        id: userId,
-        full_name: name,
-        email,
-        role: 'USER',
-        status: 'ACTIVE',
-      })
+    if (!hasProfile) {
+      const { error: insertError } = await supabase
+        .from('Profiles')
+        .insert({
+          id: userId,
+          full_name: name,
+          email,
+          role: 'USER',
+          status: 'ACTIVE',
+        })
 
-    if (insertError) {
-      alert("Erreur : " + insertError.message)
+      if (insertError) {
+        alert("Erreur : " + insertError.message)
+        return
+      }
+      navigate('/dashboard')
       return
     }
+
+    const { error } = await supabase
+      .from('Profiles')
+      .update({ full_name: name })
+      .eq('id', userId)
+
+    if (error) {
+      alert("Erreur : " + error.message)
+      return
+    }
+
     navigate('/dashboard')
-    return
   }
 
-  const { error } = await supabase
-    .from('Profiles')
-    .update({ full_name: name })
-    .eq('id', userId)
-
-  if (error) {
-    alert("Erreur : " + error.message)
-    return
-  }
-
-  navigate('/dashboard') // <-- Retour au dashboard après OK
-  }
   return (
     <div className="page-center">
       <div className="card">
