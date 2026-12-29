@@ -1,26 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { Link, useNavigate } from "react-router-dom";
 
 export default function ResetPassword() {
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
+  const [password, setPassword] = useState<string>("");
+  const [confirm, setConfirm] = useState<string>("");
+  const [ready, setReady] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+  const [done, setDone] = useState<boolean>(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => {
       if (data.session) setReady(true);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
       if (event === "PASSWORD_RECOVERY" || session) setReady(true);
     });
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
     setError("");
     if (password.length < 8) { setError("8 caractères minimum."); return; }
@@ -56,8 +57,8 @@ export default function ResetPassword() {
       <h1>Nouveau mot de passe</h1>
       <p className="card-subtitle">Choisis ton nouveau mot de passe</p>
       <form onSubmit={handleSubmit}>
-        <input className="input" type="password" placeholder="Nouveau mot de passe (8 min.)" value={password} onChange={e => setPassword(e.target.value)} required />
-        <input className="input" type="password" placeholder="Confirme le mot de passe" value={confirm} onChange={e => setConfirm(e.target.value)} required />
+        <input className="input" type="password" placeholder="Nouveau mot de passe (8 min.)" value={password} onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} required />
+        <input className="input" type="password" placeholder="Confirme le mot de passe" value={confirm} onChange={(e: ChangeEvent<HTMLInputElement>) => setConfirm(e.target.value)} required />
         {error && <p className="card-subtitle">{error}</p>}
         <button className="btn btn-primary">Enregistrer</button>
       </form>
