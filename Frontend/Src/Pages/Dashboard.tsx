@@ -1,26 +1,30 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
-
+import type { Profile } from "../types/profile";
 
 export default function Dashboard() {
-  const [user, setUser] = useState(null);
-  const [profile, setProfile] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const load = async () => {
+    const load = async (): Promise<void> => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return navigate("/login");
+      if (!user) {
+        navigate("/login");
+        return;
+      }
       setUser(user);
 
       const { data: prof } = await supabase
         .from("Profiles")
         .select("*")
         .eq("id", user.id)
-        .maybeSingle();
+        .maybeSingle<Profile>();
 
-      let finalProfile = prof;
+      let finalProfile: Profile | null = prof;
 
       if (!prof) {
         const { data: newProf } = await supabase
@@ -34,7 +38,7 @@ export default function Dashboard() {
             created_at: new Date().toISOString(),
           })
           .select()
-          .single();
+          .single<Profile>();
         finalProfile = newProf;
       }
 
@@ -43,7 +47,7 @@ export default function Dashboard() {
     load();
   }, [navigate]);
 
-  const handleLogout = async () => {
+  const handleLogout = async (): Promise<void> => {
     await supabase.auth.signOut();
     navigate("/login");
   };
@@ -51,7 +55,7 @@ export default function Dashboard() {
   if (!user) return <p style={{ padding: 20 }}>Chargement...</p>;
   if (!profile) return <p style={{ padding: 20 }}>Préparation de ton profil...</p>;
 
-  const nom = profile.full_name || user.email.split("@")[0];
+  const nom = profile.full_name || (user.email ?? "").split("@")[0];
   const dateInscription = new Date(user.created_at).toLocaleDateString("fr-FR", {
     day: "2-digit",
     month: "short",
@@ -78,11 +82,11 @@ export default function Dashboard() {
           </div>
           {profile?.role === 'ADMIN' && (
             <div className="dash-menu-item" onClick={() => navigate("/admin")}>
-           ⊞ &nbsp; Gérer les utilisateurs 
-          </div>
-      )}
+              ⊞ &nbsp; Gérer les utilisateurs
+            </div>
+          )}
         </div>
-        
+
         <div>
           <div className="dash-help-box">
             <b>❓ Besoin d'aide ?</b>
