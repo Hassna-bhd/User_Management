@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { createClient } from '@supabase/supabase-js'
+import type { User } from '@supabase/supabase-js'
+import type { Profile, UserRole, AccountStatus } from '../types/profile'
 
 const supabaseAdmin = createClient(
   import.meta.env.VITE_SUPABASE_URL,
@@ -9,9 +12,8 @@ const supabaseAdmin = createClient(
   { auth: { storageKey: 'secondary-auth', persistSession: false, autoRefreshToken: false } }
 )
 
-
 export default function Admin() {
-  const [users, setUsers] = useState([])
+  const [users, setUsers] = useState<Profile[]>([])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -20,12 +22,11 @@ export default function Admin() {
   const [error, setError] = useState('')
   const navigate = useNavigate()
 
-
-  const [me, setMe] = useState(null)
+  const [me, setMe] = useState<User | null>(null)
   const [search, setSearch] = useState('')
 
-  const [filterRole, setFilterRole] = useState('ALL')
-  const [filterStatus, setFilterStatus] = useState('ALL')
+  const [filterRole, setFilterRole] = useState<'ALL' | UserRole>('ALL')
+  const [filterStatus, setFilterStatus] = useState<'ALL' | AccountStatus>('ALL')
 
   const checks = {
     length: password.length >= 8,
@@ -65,7 +66,6 @@ export default function Admin() {
     checkAdmin()
   }, [navigate])
 
-  
   const filteredUsers = users.filter((u) => {
     const q = search.toLowerCase().trim()
     const matchSearch = !q ||
@@ -76,7 +76,7 @@ export default function Admin() {
     return matchSearch && matchRole && matchStatus
   })
 
-  async function addUser(e) {
+  async function addUser(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     if (!isStrong) {
@@ -104,7 +104,7 @@ export default function Admin() {
       setError("Erreur : compte non créé")
       return
     }
-    const newUser = {
+    const newUser: Profile = {
       id: authData.user.id,
       full_name: name,
       email: email,
@@ -122,39 +122,39 @@ export default function Admin() {
     setName(''); setEmail(''); setPassword(''); setConfirmPassword('')
   }
 
-  async function deleteUser(id, email) {
-  if (!confirm(`Supprimer ${email} ? Il ne pourra plus se connecter.`)) return
+  async function deleteUser(id: string, email: string | null) {
+    if (!confirm(`Supprimer ${email} ? Il ne pourra plus se connecter.`)) return
 
-  const { data, error } = await supabase.functions.invoke('delete-user', {
-    body: { user_id: id }
-  })
+    const { data, error } = await supabase.functions.invoke('delete-user', {
+      body: { user_id: id }
+    })
 
-  if (error || data?.error) {
-    alert("Erreur : " + (data?.error || error.message))
-    return
+    if (error || data?.error) {
+      alert("Erreur : " + (data?.error || error.message))
+      return
+    }
+
+    setUsers(prev => prev.filter(u => u.id !== id))
+    alert("Utilisateur supprimé partout ✅")
   }
 
-  setUsers(prev => prev.filter(u => u.id !== id))
-  alert("Utilisateur supprimé partout ✅")
-}
-
-  async function toggleRole(u) {
+  async function toggleRole(u: Profile) {
     if (me && u.id === me.id) {
       alert("Vous ne pouvez pas changer votre propre rôle.")
       return
     }
-    const newRole = u.role === 'ADMIN' ? 'USER' : 'ADMIN'
+    const newRole: UserRole = u.role === 'ADMIN' ? 'USER' : 'ADMIN'
     const { error } = await supabase.from('Profiles').update({ role: newRole }).eq('id', u.id)
     if (error) return alert("Erreur : " + error.message)
     setUsers(prev => prev.map(x => x.id === u.id ? { ...x, role: newRole } : x))
   }
 
-  async function toggleStatus(u) {
+  async function toggleStatus(u: Profile) {
     if (me && u.id === me.id) {
       alert("Vous ne pouvez pas suspendre votre propre compte.")
       return
     }
-    const newStatus = u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
+    const newStatus: AccountStatus = u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
     const { error } = await supabase.from('Profiles').update({ status: newStatus }).eq('id', u.id)
     if (error) return alert("Erreur : " + error.message)
     setUsers(prev => prev.map(x => x.id === u.id ? { ...x, status: newStatus } : x))
@@ -206,12 +206,12 @@ export default function Admin() {
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
-          <select className="input" style={{ flex: 1, minWidth: 120 }} value={filterRole} onChange={e => setFilterRole(e.target.value)}>
+          <select className="input" style={{ flex: 1, minWidth: 120 }} value={filterRole} onChange={e => setFilterRole(e.target.value as 'ALL' | UserRole)}>
             <option value="ALL">Tous les rôles</option>
             <option value="USER">USER</option>
             <option value="ADMIN">ADMIN</option>
           </select>
-          <select className="input" style={{ flex: 1, minWidth: 120 }} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+          <select className="input" style={{ flex: 1, minWidth: 120 }} value={filterStatus} onChange={e => setFilterStatus(e.target.value as 'ALL' | AccountStatus)}>
             <option value="ALL">Tous les statuts</option>
             <option value="ACTIVE">Actif</option>
             <option value="SUSPENDED">Suspendu</option>
